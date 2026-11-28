@@ -89,9 +89,8 @@ export default function Withdraw() {
           <Reveal delay={0.06} className="lg:col-span-1">
             <Tilt strength={5}>
               <Card className="relative overflow-hidden bg-card border-border shadow-sm">
-                <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full brand-gradient opacity-[0.08] blur-2xl animate-float-slow" aria-hidden />
                 <CardHeader className="relative">
-                  <CardTitle className="flex items-center gap-2 uppercase tracking-wider">
+                  <CardTitle className="flex items-center gap-2">
                     <span className="flex h-7 w-7 items-center justify-center rounded-lg brand-gradient shadow-brand">
                       <Send className="h-3.5 w-3.5 text-white" />
                     </span>
@@ -171,7 +170,7 @@ export default function Withdraw() {
                       />
                       <Button
                         type="submit"
-                        className="w-full h-11 brand-gradient text-white font-extrabold uppercase tracking-wider shadow-brand hover:-translate-y-0.5 transition-transform mt-4"
+                        className="w-full h-11 brand-gradient text-white font-extrabold shadow-brand hover:-translate-y-0.5 transition-transform mt-4"
                         disabled={withdrawMutation.isPending}
                       >
                         {withdrawMutation.isPending ? <Loader2 className="animate-spin h-5 w-5" /> : "Withdraw Now"}
@@ -186,7 +185,7 @@ export default function Withdraw() {
           <Reveal delay={0.12} className="lg:col-span-2">
             <Card className="bg-card border-border h-full shadow-sm">
               <CardHeader>
-                <CardTitle className="uppercase tracking-wider">Withdrawal History</CardTitle>
+                <CardTitle className="">Withdrawal History</CardTitle>
               </CardHeader>
               <CardContent className="p-0">
                 <div className="overflow-x-auto">
@@ -223,7 +222,7 @@ export default function Withdraw() {
                             <TableCell>
                               <Badge
                                 variant={w.status === "paid" ? "default" : w.status === "rejected" ? "destructive" : "secondary"}
-                                className="uppercase tracking-wider text-[10px]"
+                                className=" text-[10px]"
                               >
                                 {w.status}
                               </Badge>

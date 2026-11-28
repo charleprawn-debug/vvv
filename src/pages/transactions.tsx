@@ -76,14 +76,14 @@ export default function Transactions() {
                           <Badge variant="outline" className={`
                             ${tx.type === 'earning' ? 'text-primary border-primary/20 bg-primary/10' : ''}
                             ${tx.type === 'withdrawal' ? 'text-blue-500 border-blue-500/20 bg-blue-500/10' : ''}
-                            uppercase tracking-wider text-[10px]
+                            text-[10px]
                           `}>
                             {tx.type}
                           </Badge>
                         </TableCell>
                         <TableCell className="font-medium">{tx.description}</TableCell>
                         <TableCell>
-                          <Badge variant="secondary" className="uppercase tracking-wider text-[10px]">{tx.status}</Badge>
+                          <Badge variant="secondary" className=" text-[10px]">{tx.status}</Badge>
                         </TableCell>
                         <TableCell className={`text-right font-bold ${parseFloat(tx.amount) > 0 ? 'text-primary' : 'text-foreground'}`}>
                           {parseFloat(tx.amount) > 0 ? '+' : ''}{tx.amount}

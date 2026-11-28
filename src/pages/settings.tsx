@@ -85,7 +85,7 @@ export default function Settings() {
         <div className="grid md:grid-cols-2 gap-8">
           <Card className="bg-card border-border">
             <CardHeader>
-              <CardTitle className="uppercase tracking-wider">Profile Information</CardTitle>
+              <CardTitle className="">Profile Information</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="mb-6">
@@ -118,7 +118,7 @@ export default function Settings() {
 
           <Card className="bg-card border-border">
             <CardHeader>
-              <CardTitle className="uppercase tracking-wider">Change Password</CardTitle>
+              <CardTitle className="">Change Password</CardTitle>
             </CardHeader>
             <CardContent>
               <Form {...passwordForm}>

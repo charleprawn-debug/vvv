@@ -25,7 +25,6 @@ const faqs = [
   { q: "Can I use Winzy on my phone?", a: "Absolutely. Winzy is built mobile-first, so everything works just as well on your phone as on a laptop." },
 ];
 
-const ticker = ["+$2.40 · Sara completed a survey", "+$11.00 · Omar reached level 20", "+$0.80 · Lina watched a video", "+$6.50 · Yousef tried a new app", "+$25.00 · Maya cashed out", "+$3.20 · Adam finished a quiz"];
 
 export default function Landing() {
   const [open, setOpen] = useState(false);
@@ -60,7 +59,6 @@ export default function Landing() {
       <main>
         {/* Hero */}
         <section className="relative px-5 pb-16 pt-12 sm:px-8 sm:pt-20 lg:pb-24">
-          <div className="sky-dots pointer-events-none absolute inset-x-0 top-0 h-[520px] [mask-image:linear-gradient(to_bottom,black,transparent)]" />
           <div className="relative mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.1fr_.9fr]">
             <div>
               <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-sky-700 ring-1 ring-sky-200"><span className="h-2 w-2 rounded-full bg-mint" /> Payouts sent every day</span>
@@ -72,15 +70,11 @@ export default function Landing() {
                 <Link href="/register"><Button size="lg" className="sky-gradient shadow-brand h-14 w-full rounded-full border-0 px-8 text-base font-extrabold sm:w-auto">Start earning — it's free <ArrowRight className="ms-2 h-5 w-5 rtl:rotate-180" /></Button></Link>
                 <Link href="/login"><Button size="lg" variant="outline" className="h-14 w-full rounded-full border-2 border-ink/10 bg-white px-8 text-base font-bold sm:w-auto">I have an account</Button></Link>
               </div>
-              <div className="mt-10 grid max-w-md grid-cols-3 divide-x divide-border rtl:divide-x-reverse">
-                {[["85K+", "members"], ["$1.2M", "paid out"], ["4.8★", "rating"]].map(([v, l]) => <div key={l} className="px-4 first:ps-0"><p className="font-display text-2xl font-extrabold text-ink">{v}</p><p className="text-xs font-semibold text-muted-foreground">{l}</p></div>)}
-              </div>
             </div>
 
             {/* Visual */}
             <div className="relative mx-auto w-full max-w-[440px]">
-              <div className="absolute -inset-6 rounded-[3rem] bg-gradient-to-br from-sky-200 via-sky-100 to-transparent blur-2xl" />
-              <div className="relative rounded-[2.25rem] border border-white bg-white p-3 shadow-[0_40px_80px_-40px_rgba(3,105,161,.45)]">
+              <div className="relative rounded-[2.25rem] border border-white bg-white p-3 ring-1 ring-border">
                 <div className="rounded-[1.75rem] bg-ink p-6 text-white">
                   <div className="flex items-center justify-between"><BrandLogo size="sm" tone="light" /><span className="rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold text-sky-300">WALLET</span></div>
                   <p className="mt-8 text-xs font-semibold text-white/50">Balance</p>
@@ -97,17 +91,9 @@ export default function Landing() {
                   ))}
                 </div>
               </div>
-              <div className="drift absolute -right-3 -top-5 rounded-2xl bg-white px-4 py-3 shadow-xl ring-1 ring-sky-100 sm:-right-8"><p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Today</p><p className="font-display text-lg font-extrabold text-mint">+$12.80</p></div>
             </div>
           </div>
         </section>
-
-        {/* Ticker */}
-        <div className="overflow-hidden border-y border-border bg-white py-4" dir="ltr">
-          <div className="marquee flex w-max gap-10 whitespace-nowrap text-sm font-semibold text-muted-foreground">
-            {[...ticker, ...ticker].map((x, i) => <span key={i} className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-sky-400" />{x}</span>)}
-          </div>
-        </div>
 
         {/* Ways */}
         <section id="ways" className="scroll-mt-20 px-5 py-20 sm:px-8 lg:py-28">

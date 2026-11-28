@@ -78,7 +78,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </header>
 
       <main className="mx-auto max-w-7xl px-4 pb-32 pt-6 sm:px-6 lg:pb-14 lg:pt-10">
-        <p className="mb-5 text-sm font-semibold text-muted-foreground lg:hidden">{t.hi}, <span className="text-foreground">{user.username}</span> 👋</p>
+        <p className="mb-5 text-sm font-semibold text-muted-foreground lg:hidden">{t.hi}, <span className="text-foreground">{user.username}</span></p>
         {children}
       </main>
 

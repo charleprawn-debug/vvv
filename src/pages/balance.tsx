@@ -37,12 +37,11 @@ export default function Balance() {
         <Reveal delay={0.06}>
           <Tilt strength={5}>
             <div className="relative animate-float-slow">
-              <div className="absolute -inset-4 brand-gradient rounded-[2rem] blur-3xl opacity-30" aria-hidden />
               <div className="relative overflow-hidden rounded-[2rem] glass-dark p-8 shadow-brand-lg layer-3d">
                 <div className="pointer-events-none absolute inset-0 grid-overlay-light opacity-30" aria-hidden />
                 <div className="relative depth-1 flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-[0.22em] text-white/70">Available Balance</span>
-                  <span className="rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-widest text-white">
+                  <span className="text-xs font-bold text-white/70">Available Balance</span>
+                  <span className="rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-extrabold text-white">
                     USDT
                   </span>
                 </div>
@@ -77,7 +76,7 @@ export default function Balance() {
             <Tilt strength={7} className="h-full">
               <Card className="h-full bg-card border-border transition-shadow duration-300 hover:shadow-brand">
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Total Earned</CardTitle>
+                  <CardTitle className="text-sm font-medium text-muted-foreground">Total Earned</CardTitle>
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-green-500/10 border border-green-500/20">
                     <Coins className="h-4 w-4 text-green-600" />
                   </div>
@@ -96,7 +95,7 @@ export default function Balance() {
             <Tilt strength={7} className="h-full">
               <Card className="h-full bg-card border-border transition-shadow duration-300 hover:shadow-brand">
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Pending Withdrawals</CardTitle>
+                  <CardTitle className="text-sm font-medium text-muted-foreground">Pending Withdrawals</CardTitle>
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-yellow-500/10 border border-yellow-500/20">
                     <Clock className="h-4 w-4 text-yellow-600" />
                   </div>

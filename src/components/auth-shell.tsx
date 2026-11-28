@@ -20,11 +20,9 @@ export function AuthShell({ title, subtitle, children, footer }: { title: string
       </div>
       <aside className="relative m-3 hidden overflow-hidden rounded-[2rem] bg-ink p-12 text-white lg:flex lg:flex-col">
         <div className="sky-dots absolute inset-0 opacity-25" />
-        <div className="absolute -bottom-40 -end-40 h-[30rem] w-[30rem] rounded-full bg-sky-500/30 blur-3xl" />
         <div className="relative mt-auto">
           <p className="font-display text-5xl font-extrabold leading-[1.05]">Small moments.<br /><span className="text-sky-300">Real rewards.</span></p>
           <ul className="mt-8 space-y-3">{points.map((p) => <li key={p} className="flex items-center gap-3 text-white/75"><span className="grid h-6 w-6 place-items-center rounded-full bg-sky-400 text-ink"><Check className="h-3.5 w-3.5" /></span>{p}</li>)}</ul>
-          <div className="mt-12 flex items-center gap-4 rounded-2xl bg-white/5 p-4 ring-1 ring-white/10"><div className="flex -space-x-2">{["S", "O", "L"].map((x) => <span key={x} className="grid h-9 w-9 place-items-center rounded-full bg-sky-300 text-sm font-extrabold text-ink ring-2 ring-ink">{x}</span>)}</div><p className="text-sm text-white/70"><span className="font-bold text-white">85,000+ people</span> earn with Winzy</p></div>
         </div>
       </aside>
     </div>
