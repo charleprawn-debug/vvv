@@ -23,7 +23,7 @@ export function BrandLogo({ size = "md", tone = "dark", className, showText = tr
   return (
     <div className={cn("inline-flex select-none items-center gap-2.5", className)} dir="ltr">
       <BrandMark className={cn("shrink-0", s.mark)} />
-      {showText && <span className={cn("font-display font-extrabold leading-none tracking-[-0.04em]", s.text, tone === "light" ? "text-white" : "text-ink")}>winzy</span>}
+      {showText && <span className={cn("font-display font-extrabold leading-none tracking-[-0.04em]", s.text, tone === "light" ? "text-white" : "text-foreground")}>winzy</span>}
     </div>
   );
 }

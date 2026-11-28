@@ -52,8 +52,8 @@ export default function ForgotPassword() {
     <AuthShell title="Forgot your password?" subtitle="Enter your email and we'll send you a reset link." footer={<>Remembered it? <Link href="/login"><span className="auth-link">Back to sign in</span></Link></>}>
         {success ? (
           <div className="text-center space-y-6">
-            <div className="rounded-2xl bg-sky-soft p-5 ring-1 ring-sky-200">
-              <p className="font-semibold text-sky-800">We've sent a password reset link to your email.</p>
+            <div className="rounded-2xl bg-sky-soft p-5 ring-1 ring-sky-500/20">
+              <p className="font-semibold text-sky-300">We've sent a password reset link to your email.</p>
             </div>
             <Link href="/login">
               <Button variant="outline" className="h-12 w-full rounded-full font-bold">Return to Login</Button>
@@ -67,7 +67,7 @@ export default function ForgotPassword() {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-sm font-bold text-ink">Email</FormLabel>
+                    <FormLabel className="text-sm font-bold text-foreground">Email</FormLabel>
                     <FormControl>
                       <Input placeholder="you@example.com" {...field} className="auth-input" />
                     </FormControl>

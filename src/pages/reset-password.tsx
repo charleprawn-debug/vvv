@@ -85,7 +85,7 @@ export default function ResetPassword() {
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-sm font-bold text-ink">New Password</FormLabel>
+                  <FormLabel className="text-sm font-bold text-foreground">New Password</FormLabel>
                   <FormControl>
                     <Input type="password" placeholder="••••••••" {...field} className="auth-input" />
                   </FormControl>
@@ -98,7 +98,7 @@ export default function ResetPassword() {
               name="confirmPassword"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-sm font-bold text-ink">Confirm Password</FormLabel>
+                  <FormLabel className="text-sm font-bold text-foreground">Confirm Password</FormLabel>
                   <FormControl>
                     <Input type="password" placeholder="••••••••" {...field} className="auth-input" />
                   </FormControl>

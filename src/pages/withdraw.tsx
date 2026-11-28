@@ -88,7 +88,7 @@ export default function Withdraw() {
         <div className="grid lg:grid-cols-3 gap-8">
           <Reveal delay={0.06} className="lg:col-span-1">
             <Tilt strength={5}>
-              <Card className="relative overflow-hidden bg-card border-border shadow-sm">
+              <Card className="relative overflow-hidden bg-card border-border ">
                 <CardHeader className="relative">
                   <CardTitle className="flex items-center gap-2">
                     <span className="flex h-7 w-7 items-center justify-center rounded-lg brand-gradient shadow-brand">
@@ -183,7 +183,7 @@ export default function Withdraw() {
           </Reveal>
 
           <Reveal delay={0.12} className="lg:col-span-2">
-            <Card className="bg-card border-border h-full shadow-sm">
+            <Card className="bg-card border-border h-full ">
               <CardHeader>
                 <CardTitle className="">Withdrawal History</CardTitle>
               </CardHeader>

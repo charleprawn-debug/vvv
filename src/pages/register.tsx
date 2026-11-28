@@ -55,7 +55,7 @@ export default function Register() {
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-sm font-bold text-ink">
+                      <FormLabel className="text-sm font-bold text-foreground">
                         Email
                       </FormLabel>
                       <FormControl>
@@ -74,7 +74,7 @@ export default function Register() {
                   name="username"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-sm font-bold text-ink">
+                      <FormLabel className="text-sm font-bold text-foreground">
                         Username
                       </FormLabel>
                       <FormControl>
@@ -93,7 +93,7 @@ export default function Register() {
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-sm font-bold text-ink">
+                      <FormLabel className="text-sm font-bold text-foreground">
                         Password
                       </FormLabel>
                       <FormControl>

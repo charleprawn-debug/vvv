@@ -56,7 +56,7 @@ export default function Login() {
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-sm font-bold text-ink">
+                      <FormLabel className="text-sm font-bold text-foreground">
                         Email
                       </FormLabel>
                       <FormControl>
@@ -76,7 +76,7 @@ export default function Login() {
                   render={({ field }) => (
                     <FormItem>
                       <div className="flex items-center justify-between">
-                        <FormLabel className="text-sm font-bold text-ink">
+                        <FormLabel className="text-sm font-bold text-foreground">
                           Password
                         </FormLabel>
                         <Link href="/forgot-password">
