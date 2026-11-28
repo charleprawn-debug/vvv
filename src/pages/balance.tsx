@@ -23,7 +23,7 @@ export default function Balance() {
       <div className="space-y-8 max-w-4xl mx-auto">
         <Reveal className="flex items-center justify-between">
           <div>
-            <h2 className="text-3xl font-black tracking-tight text-foreground">Wallet</h2>
+            <h2 className="text-3xl font-extrabold tracking-tight text-foreground">Wallet</h2>
             <p className="text-muted-foreground">Manage your earnings.</p>
           </div>
           <Link href="/withdraw">
@@ -42,7 +42,7 @@ export default function Balance() {
                 <div className="pointer-events-none absolute inset-0 grid-overlay-light opacity-30" aria-hidden />
                 <div className="relative depth-1 flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-[0.22em] text-white/70">Available Balance</span>
-                  <span className="rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-black uppercase tracking-widest text-white">
+                  <span className="rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-widest text-white">
                     USDT
                   </span>
                 </div>
@@ -52,17 +52,17 @@ export default function Balance() {
                     <Skeleton className="h-16 w-56 bg-white/10" />
                   ) : (
                     <div className="flex items-baseline gap-2">
-                      <span className="text-6xl font-black tracking-tighter text-white drop-shadow">
+                      <span className="text-6xl font-extrabold tracking-tighter text-white drop-shadow">
                         {formatMoney(balanceData?.balance)}
                       </span>
-                      <span className="text-2xl font-black text-primary-glow">USDT</span>
+                      <span className="text-2xl font-extrabold text-primary-glow">USDT</span>
                     </div>
                   )}
                 </div>
 
                 <div className="relative mt-6 depth-3">
                   <Link href="/withdraw">
-                    <button className="flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-black text-primary shadow-lg transition-transform hover:-translate-y-0.5">
+                    <button className="flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-extrabold text-primary shadow-lg transition-transform hover:-translate-y-0.5">
                       <ArrowUpRight className="h-4 w-4" /> Withdraw now
                     </button>
                   </Link>
@@ -86,7 +86,7 @@ export default function Balance() {
                   {isLoading ? (
                     <Skeleton className="h-8 w-24" />
                   ) : (
-                    <div className="text-2xl font-black text-foreground">{formatMoney(balanceData?.totalEarned)} USDT</div>
+                    <div className="text-2xl font-extrabold text-foreground">{formatMoney(balanceData?.totalEarned)} USDT</div>
                   )}
                 </CardContent>
               </Card>
@@ -105,7 +105,7 @@ export default function Balance() {
                   {isLoading ? (
                     <Skeleton className="h-8 w-24" />
                   ) : (
-                    <div className="text-2xl font-black text-foreground">{formatMoney(balanceData?.pendingWithdrawals)} USDT</div>
+                    <div className="text-2xl font-extrabold text-foreground">{formatMoney(balanceData?.pendingWithdrawals)} USDT</div>
                   )}
                 </CardContent>
               </Card>

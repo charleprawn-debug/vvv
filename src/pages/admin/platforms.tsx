@@ -97,7 +97,7 @@ export default function AdminPlatforms() {
         </div>
 
         {/* Featured platform info */}
-        <div className={`rounded-xl p-4 border flex items-start gap-3 ${featuredPlatform ? "bg-orange-50 border-primary/25" : "bg-card border-border"}`}>
+        <div className={`rounded-xl p-4 border flex items-start gap-3 ${featuredPlatform ? "bg-sky-50 border-primary/25" : "bg-card border-border"}`}>
           <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${featuredPlatform ? "bg-primary/15 border border-primary/25" : "bg-muted border border-border"}`}>
             <Globe className={`h-4 w-4 ${featuredPlatform ? "text-primary" : "text-muted-foreground"}`} />
           </div>
@@ -147,7 +147,7 @@ export default function AdminPlatforms() {
                     const isFeatured = p.placement === "homepage";
                     const hasCustomParams = p.paramUserId || p.paramAmount || p.paramTxid || p.paramStatus;
                     return (
-                      <TableRow key={p.id} className={`border-border transition-colors ${isFeatured ? "bg-orange-50/60 hover:bg-orange-50" : "hover:bg-muted/30"}`}>
+                      <TableRow key={p.id} className={`border-border transition-colors ${isFeatured ? "bg-sky-50/60 hover:bg-sky-50" : "hover:bg-muted/30"}`}>
                         <TableCell>
                           <div className="flex items-center gap-2">
                             {p.logoUrl && <img src={p.logoUrl} alt={p.name} className="w-6 h-6 rounded object-cover border border-border" />}
@@ -308,7 +308,7 @@ function PlatformDialog({ platform }: { platform?: any }) {
             <Input placeholder="Secret key from offerwall dashboard" value={secretKey} onChange={e => setSecretKey(e.target.value)} className="font-mono text-sm" />
           </div>
           {platform && (
-            <div className="bg-orange-50 border border-primary/20 rounded-lg p-3 space-y-1.5">
+            <div className="bg-sky-50 border border-primary/20 rounded-lg p-3 space-y-1.5">
               <Label className="text-xs text-muted-foreground uppercase tracking-wider font-bold">Postback URL</Label>
               <PostbackUrl
                 platformId={platform.id}

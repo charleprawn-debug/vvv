@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useForgotPassword } from "@workspace/api-client-react";
+import { AuthShell } from "@/components/auth-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -48,26 +49,14 @@ export default function ForgotPassword() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 relative overflow-hidden">
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/10 blur-[150px] rounded-full pointer-events-none" />
-      
-      <div className="w-full max-w-md bg-white border border-slate-200 p-8 rounded-2xl relative z-10 shadow-2xl">
-        <div className="text-center mb-8">
-          <Link href="/">
-            <h1 className="text-3xl font-bold text-red-600 tracking-tight cursor-pointer drop-shadow-[0_0_10px_rgba(0,255,135,0.3)] mb-2">
-              Nike<span className="text-red-400"> earn</span>
-            </h1>
-          </Link>
-          <p className="text-muted-foreground text-lg">Reset your password</p>
-        </div>
-
+    <AuthShell title="Forgot your password?" subtitle="Enter your email and we'll send you a reset link." footer={<>Remembered it? <Link href="/login"><span className="auth-link">Back to sign in</span></Link></>}>
         {success ? (
           <div className="text-center space-y-6">
-            <div className="bg-primary/10 p-4 rounded-lg border border-primary/20">
-              <p className="text-red-600 font-medium">We've sent a password reset link to your email.</p>
+            <div className="rounded-2xl bg-sky-soft p-5 ring-1 ring-sky-200">
+              <p className="font-semibold text-sky-800">We've sent a password reset link to your email.</p>
             </div>
             <Link href="/login">
-              <Button variant="outline" className="w-full h-12">Return to Login</Button>
+              <Button variant="outline" className="h-12 w-full rounded-full font-bold">Return to Login</Button>
             </Link>
           </div>
         ) : (
@@ -78,9 +67,9 @@ export default function ForgotPassword() {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-muted-foreground uppercase text-xs tracking-wider font-bold">Email</FormLabel>
+                    <FormLabel className="text-sm font-bold text-ink">Email</FormLabel>
                     <FormControl>
-                      <Input placeholder="gamer@example.com" {...field} className="bg-slate-50 border-input focus-visible:ring-primary h-12" />
+                      <Input placeholder="you@example.com" {...field} className="auth-input" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -89,7 +78,7 @@ export default function ForgotPassword() {
               
               <Button 
                 type="submit" 
-                className="w-full h-12 text-black font-bold uppercase tracking-wider hover:bg-primary/90 shadow-[0_0_15px_rgba(0,255,135,0.2)]"
+                className="sky-gradient shadow-brand h-12 w-full rounded-full border-0 text-base font-extrabold"
                 disabled={forgotPasswordMutation.isPending}
               >
                 {forgotPasswordMutation.isPending ? <Loader2 className="animate-spin h-5 w-5" /> : "Send Reset Link"}
@@ -97,14 +86,6 @@ export default function ForgotPassword() {
             </form>
           </Form>
         )}
-
-        <div className="mt-8 text-center text-muted-foreground">
-          Remembered your password?{" "}
-          <Link href="/login">
-            <span className="text-red-600 hover:underline cursor-pointer font-medium">Login</span>
-          </Link>
-        </div>
-      </div>
-    </div>
+    </AuthShell>
   );
 }

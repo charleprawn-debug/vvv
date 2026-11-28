@@ -78,7 +78,7 @@ export default function Settings() {
     <Layout>
       <div className="space-y-8 max-w-4xl mx-auto">
         <div>
-          <h2 className="text-3xl font-black tracking-tight uppercase">Settings</h2>
+          <h2 className="text-3xl font-extrabold tracking-tight uppercase">Settings</h2>
           <p className="text-muted-foreground">Manage your account preferences.</p>
         </div>
 

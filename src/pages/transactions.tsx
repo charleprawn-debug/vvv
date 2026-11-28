@@ -24,7 +24,7 @@ export default function Transactions() {
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row justify-between gap-4 sm:items-center">
           <div>
-            <h2 className="text-3xl font-black tracking-tight uppercase">Transactions</h2>
+            <h2 className="text-3xl font-extrabold tracking-tight uppercase">Transactions</h2>
             <p className="text-muted-foreground">History of your earnings and withdrawals.</p>
           </div>
           

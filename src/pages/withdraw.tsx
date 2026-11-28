@@ -81,7 +81,7 @@ export default function Withdraw() {
     <Layout>
       <div className="space-y-8 max-w-6xl mx-auto">
         <Reveal>
-          <h2 className="text-3xl font-black tracking-tight text-foreground">Withdraw Funds</h2>
+          <h2 className="text-3xl font-extrabold tracking-tight text-foreground">Withdraw Funds</h2>
           <p className="text-muted-foreground">Transfer your balance to your preferred payment method.</p>
         </Reveal>
 
@@ -104,7 +104,7 @@ export default function Withdraw() {
                     <span className="flex items-center gap-1.5 text-xs font-bold uppercase text-muted-foreground">
                       <Wallet className="h-3.5 w-3.5 text-primary" /> Available
                     </span>
-                    <span className="font-black text-foreground">{formatMoney(balanceData?.balance)} USDT</span>
+                    <span className="font-extrabold text-foreground">{formatMoney(balanceData?.balance)} USDT</span>
                   </div>
 
                   <Form {...form}>
@@ -171,7 +171,7 @@ export default function Withdraw() {
                       />
                       <Button
                         type="submit"
-                        className="w-full h-11 brand-gradient text-white font-black uppercase tracking-wider shadow-brand hover:-translate-y-0.5 transition-transform mt-4"
+                        className="w-full h-11 brand-gradient text-white font-extrabold uppercase tracking-wider shadow-brand hover:-translate-y-0.5 transition-transform mt-4"
                         disabled={withdrawMutation.isPending}
                       >
                         {withdrawMutation.isPending ? <Loader2 className="animate-spin h-5 w-5" /> : "Withdraw Now"}

@@ -1,25 +1,193 @@
 import { Link } from "wouter";
-import { ArrowRight, Check, ChevronDown, CircleDollarSign, Gamepad2, Gift, Menu, Play, ShieldCheck, Sparkles, Star, Users, WalletCards, X } from "lucide-react";
 import { useState } from "react";
+import { ArrowRight, ArrowUpRight, Gamepad2, ClipboardList, Clapperboard, Coins, Menu, X, ShieldCheck, Zap, Smartphone, Gift, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { BrandLogo } from "@/components/brand-logo";
 
-const earningWays = [
-  { icon: Gamepad2, title: "Play & earn", text: "Discover curated games and turn your playtime into rewards.", tone: "bg-red-50 text-red-600" },
-  { icon: CircleDollarSign, title: "Quick surveys", text: "Share your opinion in a few minutes and get credited fast.", tone: "bg-orange-50 text-orange-600" },
-  { icon: Play, title: "Watch & collect", text: "Complete short content tasks whenever you have a spare moment.", tone: "bg-rose-50 text-rose-600" },
-  { icon: Gift, title: "Redeem simply", text: "Request a payout from your wallet with clear, simple steps.", tone: "bg-red-50 text-red-700" },
+const ways = [
+  { icon: Gamepad2, title: "Play games", text: "Reach a level, get credited. Pick from hand-picked titles that actually pay.", span: "md:col-span-2", tag: "Most popular" },
+  { icon: ClipboardList, title: "Answer surveys", text: "Five minutes of your opinion, straight into your wallet.", span: "", tag: "" },
+  { icon: Clapperboard, title: "Watch & try", text: "Short videos and app trials for spare moments.", span: "", tag: "" },
+  { icon: Gift, title: "Invite friends", text: "Bring people you know and earn alongside them every time they complete an offer.", span: "md:col-span-2", tag: "Bonus" },
 ];
 
+const steps = [
+  { t: "Sign up in 30 seconds", d: "Just an email and a username. No card, no fees, ever." },
+  { t: "Pick what you enjoy", d: "Games, surveys or quick tasks — every offer shows exactly what it pays." },
+  { t: "Cash out in USDT", d: "Request a payout to your wallet as soon as you reach the minimum." },
+];
+
+const faqs = [
+  { q: "Is Winzy free?", a: "Yes. Creating an account and completing offers costs nothing. You never pay to earn." },
+  { q: "How do I get paid?", a: "Your earnings land in your Winzy wallet. When you're ready, request a withdrawal in USDT to your own wallet address." },
+  { q: "How long do rewards take to appear?", a: "Most offers credit within minutes. Some partners need to confirm completion first, which can take a little longer." },
+  { q: "Can I use Winzy on my phone?", a: "Absolutely. Winzy is built mobile-first, so everything works just as well on your phone as on a laptop." },
+];
+
+const ticker = ["+$2.40 · Sara completed a survey", "+$11.00 · Omar reached level 20", "+$0.80 · Lina watched a video", "+$6.50 · Yousef tried a new app", "+$25.00 · Maya cashed out", "+$3.20 · Adam finished a quiz"];
+
 export default function Landing() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  return <div className="min-h-screen overflow-hidden bg-white text-slate-950">
-    <header className="sticky top-0 z-50 border-b border-slate-100 bg-white/90 backdrop-blur-xl"><div className="mx-auto flex h-[74px] max-w-7xl items-center justify-between px-5 sm:px-8"><Link href="/"><BrandLogo size="sm" /></Link><nav className="hidden items-center gap-8 text-sm font-bold text-slate-500 md:flex"><a href="#how" className="hover:text-red-600">How it works</a><a href="#benefits" className="hover:text-red-600">Why Nike earn</a><a href="#faq" className="hover:text-red-600">FAQ</a></nav><div className="hidden items-center gap-3 md:flex"><Link href="/login"><Button variant="ghost" className="rounded-full font-bold text-slate-600 hover:bg-red-50 hover:text-red-600">Sign in</Button></Link><Link href="/register"><Button className="red-gradient rounded-full border-0 px-5 font-bold text-white shadow-lg shadow-red-200">Start earning <ArrowRight className="ml-2 h-4 w-4" /></Button></Link></div><Button variant="outline" size="icon" className="rounded-full md:hidden" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</Button></div>{menuOpen && <div className="border-t border-slate-100 bg-white px-5 pb-5 pt-3 md:hidden"><div className="flex flex-col gap-2 text-sm font-bold"><a href="#how" onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-3 hover:bg-red-50">How it works</a><a href="#benefits" onClick={() => setMenuOpen(false)} className="rounded-xl px-3 py-3 hover:bg-red-50">Why Nike earn</a><Link href="/login" className="rounded-xl px-3 py-3 text-red-600">Sign in</Link><Link href="/register"><Button className="red-gradient mt-1 h-12 w-full rounded-xl font-bold text-white">Start earning <ArrowRight className="ml-2 h-4 w-4" /></Button></Link></div></div>}</header>
-    <main>
-      <section className="hero-grid relative px-5 pb-20 pt-14 sm:px-8 sm:pb-28 sm:pt-24"><div className="pointer-events-none absolute -right-32 -top-32 h-[28rem] w-[28rem] rounded-full bg-red-100 blur-3xl" /><div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[1.03fr_.97fr]"><div className="relative z-10 max-w-2xl"><div className="mb-6 inline-flex items-center gap-2 rounded-full border border-red-100 bg-white px-3 py-2 text-xs font-extrabold uppercase tracking-[.16em] text-red-600 shadow-sm"><Sparkles className="h-3.5 w-3.5" /> Make every moment count</div><h1 className="text-5xl font-black leading-[.96] tracking-[-.07em] text-slate-950 sm:text-7xl">Earn on your<br /><span className="red-text">own terms.</span></h1><p className="mt-7 max-w-lg text-lg leading-8 text-slate-500 sm:text-xl">Nike earn gives you one simple place to play, complete tasks and turn your everyday time into rewards you can actually use.</p><div className="mt-9 flex flex-col gap-3 sm:flex-row"><Link href="/register"><Button size="lg" className="red-gradient h-14 rounded-2xl border-0 px-7 text-base font-extrabold text-white shadow-xl shadow-red-200">Create free account <ArrowRight className="ml-2 h-5 w-5" /></Button></Link><a href="#how"><Button size="lg" variant="outline" className="h-14 rounded-2xl border-slate-200 bg-white px-7 text-base font-extrabold">See how it works</Button></a></div><div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-bold text-slate-500"><span className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-red-600" /> No investment</span><span className="flex items-center gap-2"><Check className="h-4 w-4 text-red-600" /> Fast tracking</span><span className="flex items-center gap-2"><Check className="h-4 w-4 text-red-600" /> Mobile ready</span></div></div><div className="relative mx-auto w-full max-w-[520px] lg:ml-auto"><div className="absolute -inset-5 rounded-[2.5rem] bg-red-100/70 blur-2xl" /><div className="relative overflow-hidden rounded-[2rem] bg-slate-950 p-4 shadow-2xl shadow-red-200 sm:p-6"><div className="flex items-center justify-between border-b border-white/10 pb-5"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-red-400">Nike earn</p><p className="mt-1 text-sm text-white/55">Your reward snapshot</p></div><div className="rounded-full bg-white/10 px-3 py-1 text-[10px] font-bold text-white/70">LIVE</div></div><div className="mt-8 rounded-3xl bg-gradient-to-br from-red-500 to-red-800 p-6 text-white"><div className="flex items-start justify-between"><div><p className="text-sm text-white/70">Available balance</p><p className="mt-2 text-4xl font-black tracking-tight">$128.40</p></div><WalletCards className="h-7 w-7 text-white/75" /></div><div className="mt-8 flex items-center justify-between text-xs font-bold"><span>+ $12.80 this week</span><span className="rounded-full bg-white/15 px-3 py-1">Ready to redeem</span></div></div><div className="mt-4 grid grid-cols-2 gap-3"><div className="rounded-2xl bg-white/8 p-4"><p className="text-xs text-white/45">Completed tasks</p><p className="mt-2 text-2xl font-black text-white">24</p></div><div className="rounded-2xl bg-white/8 p-4"><p className="text-xs text-white/45">Referral bonus</p><p className="mt-2 text-2xl font-black text-white">$36.00</p></div></div><div className="mt-4 flex items-center gap-3 rounded-2xl bg-white/8 p-3"><div className="grid h-9 w-9 place-items-center rounded-xl bg-red-500"><ArrowRight className="h-4 w-4 text-white" /></div><div><p className="text-xs font-bold text-white">Next best opportunity</p><p className="text-[11px] text-white/45">New tasks are waiting for you</p></div><ChevronDown className="ml-auto h-4 w-4 -rotate-90 text-white/40" /></div></div><div className="absolute -bottom-5 -left-5 hidden items-center gap-3 rounded-2xl border border-slate-100 bg-white p-4 shadow-xl sm:flex"><div className="grid h-10 w-10 place-items-center rounded-full bg-red-50"><Users className="h-5 w-5 text-red-600" /></div><div><p className="text-lg font-black">85K+</p><p className="text-[11px] font-semibold text-slate-400">people earning</p></div></div></div></div></section>
-      <section id="benefits" className="px-5 py-20 sm:px-8 sm:py-28"><div className="mx-auto max-w-7xl"><div className="max-w-2xl"><p className="text-xs font-extrabold uppercase tracking-[.2em] text-red-600">Your time, your choice</p><h2 className="mt-4 text-4xl font-black tracking-[-.05em] sm:text-5xl">A cleaner way to earn online.</h2><p className="mt-5 text-lg leading-8 text-slate-500">Everything you need to find opportunities, track progress and get rewarded — without the clutter.</p></div><div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{earningWays.map(({ icon: Icon, title, text, tone }, i) => <div key={title} className="surface group p-6 hover:-translate-y-1 hover:shadow-xl hover:shadow-red-100"><div className={`grid h-12 w-12 place-items-center rounded-2xl ${tone}`}><Icon className="h-6 w-6" /></div><p className="mt-7 text-lg font-black">0{i + 1}</p><h3 className="mt-2 text-xl font-extrabold">{title}</h3><p className="mt-3 text-sm leading-6 text-slate-500">{text}</p><div className="mt-6 h-1 w-10 rounded-full bg-red-500 transition-all group-hover:w-20" /></div>)}</div></div></section>
-      <section id="how" className="bg-slate-950 px-5 py-20 text-white sm:px-8 sm:py-28"><div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-[.8fr_1.2fr] lg:items-end"><div><p className="text-xs font-extrabold uppercase tracking-[.2em] text-red-400">How it works</p><h2 className="mt-4 text-4xl font-black tracking-[-.05em] sm:text-5xl">Simple by design.<br /><span className="text-red-400">Rewarding by nature.</span></h2><p className="mt-6 max-w-md leading-7 text-white/55">Start with one task, learn what works for you and build your balance at your own pace.</p><Link href="/register"><Button className="mt-8 h-12 rounded-xl bg-white px-6 font-extrabold text-slate-950 hover:bg-red-50">Join Nike earn <ArrowRight className="ml-2 h-4 w-4" /></Button></Link></div><div className="grid gap-4 sm:grid-cols-3">{[{ n:"01", t:"Create your account", d:"Sign up free in under a minute." },{ n:"02", t:"Choose an opportunity", d:"Pick games, surveys or content." },{ n:"03", t:"Redeem your rewards", d:"Cash out when you are ready." }].map((s) => <div key={s.n} className="rounded-3xl border border-white/10 bg-white/5 p-6"><span className="text-sm font-black text-red-400">{s.n}</span><h3 className="mt-14 text-lg font-extrabold">{s.t}</h3><p className="mt-3 text-sm leading-6 text-white/50">{s.d}</p></div>)}</div></div></section>
-      <section id="faq" className="px-5 py-16 sm:px-8"><div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 rounded-[2rem] bg-red-50 p-8 sm:p-12 md:flex-row md:items-center"><div><div className="mb-4 flex items-center gap-2 text-red-600">{[1,2,3,4,5].map((x) => <Star key={x} className="h-4 w-4 fill-current" />)}</div><h2 className="text-3xl font-black tracking-[-.04em] sm:text-4xl">Ready to make your time count?</h2><p className="mt-3 text-slate-500">Create your free account and see what is waiting for you.</p></div><Link href="/register"><Button size="lg" className="red-gradient h-14 rounded-2xl border-0 px-8 font-extrabold text-white shadow-lg shadow-red-200">Get started free <ArrowRight className="ml-2 h-5 w-5" /></Button></Link></div></section>
-    </main><footer className="border-t border-slate-100 px-5 py-8 sm:px-8"><div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 text-sm text-slate-400 sm:flex-row"><BrandLogo size="sm" /><p>© {new Date().getFullYear()} Nike earn. Built for better earning moments.</p><div className="flex gap-5 font-bold"><Link href="/login" className="hover:text-red-600">Sign in</Link><Link href="/register" className="hover:text-red-600">Create account</Link></div></div></footer>
-  </div>;
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="min-h-screen overflow-x-hidden bg-background text-foreground">
+      {/* Nav */}
+      <header className="sticky top-0 z-40 glass border-b border-border/70">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8">
+          <Link href="/"><BrandLogo size="sm" /></Link>
+          <nav className="hidden items-center gap-8 text-sm font-semibold text-muted-foreground md:flex">
+            <a href="#ways" className="hover:text-foreground">Ways to earn</a>
+            <a href="#steps" className="hover:text-foreground">How it works</a>
+            <a href="#faq" className="hover:text-foreground">FAQ</a>
+          </nav>
+          <div className="hidden items-center gap-2 md:flex">
+            <Link href="/login"><Button variant="ghost" className="rounded-full font-bold">Sign in</Button></Link>
+            <Link href="/register"><Button className="rounded-full bg-ink px-5 font-bold text-white hover:bg-ink/90">Join free</Button></Link>
+          </div>
+          <button className="grid h-10 w-10 place-items-center rounded-full border border-border bg-white md:hidden" onClick={() => setOpen(!open)} aria-label="Menu">{open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
+        </div>
+        {open && (
+          <div className="border-t border-border bg-white px-5 pb-6 pt-3 md:hidden">
+            {[["#ways", "Ways to earn"], ["#steps", "How it works"], ["#faq", "FAQ"]].map(([h, l]) => <a key={h} href={h} onClick={() => setOpen(false)} className="block border-b border-border/60 py-3.5 font-semibold">{l}</a>)}
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <Link href="/login"><Button variant="outline" className="h-12 w-full rounded-full font-bold">Sign in</Button></Link>
+              <Link href="/register"><Button className="h-12 w-full rounded-full bg-ink font-bold text-white">Join free</Button></Link>
+            </div>
+          </div>
+        )}
+      </header>
+
+      <main>
+        {/* Hero */}
+        <section className="relative px-5 pb-16 pt-12 sm:px-8 sm:pt-20 lg:pb-24">
+          <div className="sky-dots pointer-events-none absolute inset-x-0 top-0 h-[520px] [mask-image:linear-gradient(to_bottom,black,transparent)]" />
+          <div className="relative mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.1fr_.9fr]">
+            <div>
+              <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-sky-700 ring-1 ring-sky-200"><span className="h-2 w-2 rounded-full bg-mint" /> Payouts sent every day</span>
+              <h1 className="mt-6 text-[2.75rem] font-extrabold leading-[1.02] text-ink sm:text-6xl lg:text-7xl">
+                Your free time<br />is worth <span className="relative inline-block"><span className="relative z-10">something.</span><span className="absolute inset-x-0 bottom-1 -z-0 h-4 rounded-full bg-sky-200 sm:h-5" /></span>
+              </h1>
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">Winzy pays you for the small things — a game, a survey, a quick video. Collect it all in one wallet and cash out in USDT whenever you like.</p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <Link href="/register"><Button size="lg" className="sky-gradient shadow-brand h-14 w-full rounded-full border-0 px-8 text-base font-extrabold sm:w-auto">Start earning — it's free <ArrowRight className="ms-2 h-5 w-5 rtl:rotate-180" /></Button></Link>
+                <Link href="/login"><Button size="lg" variant="outline" className="h-14 w-full rounded-full border-2 border-ink/10 bg-white px-8 text-base font-bold sm:w-auto">I have an account</Button></Link>
+              </div>
+              <div className="mt-10 grid max-w-md grid-cols-3 divide-x divide-border rtl:divide-x-reverse">
+                {[["85K+", "members"], ["$1.2M", "paid out"], ["4.8★", "rating"]].map(([v, l]) => <div key={l} className="px-4 first:ps-0"><p className="font-display text-2xl font-extrabold text-ink">{v}</p><p className="text-xs font-semibold text-muted-foreground">{l}</p></div>)}
+              </div>
+            </div>
+
+            {/* Visual */}
+            <div className="relative mx-auto w-full max-w-[440px]">
+              <div className="absolute -inset-6 rounded-[3rem] bg-gradient-to-br from-sky-200 via-sky-100 to-transparent blur-2xl" />
+              <div className="relative rounded-[2.25rem] border border-white bg-white p-3 shadow-[0_40px_80px_-40px_rgba(3,105,161,.45)]">
+                <div className="rounded-[1.75rem] bg-ink p-6 text-white">
+                  <div className="flex items-center justify-between"><BrandLogo size="sm" tone="light" /><span className="rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold text-sky-300">WALLET</span></div>
+                  <p className="mt-8 text-xs font-semibold text-white/50">Balance</p>
+                  <p className="font-display text-5xl font-extrabold tracking-tight">$84.<span className="text-sky-300">20</span></p>
+                  <div className="mt-5 flex h-16 items-end gap-1.5">{[30, 45, 28, 60, 52, 75, 68, 90, 82, 100].map((h, i) => <div key={i} className="flex-1 rounded-t-md bg-sky-400/80" style={{ height: `${h}%`, opacity: .35 + i * .065 }} />)}</div>
+                </div>
+                <div className="space-y-2 p-3">
+                  {[{ i: Gamepad2, n: "Dragon Quest — Level 15", v: "+$4.50" }, { i: ClipboardList, n: "Lifestyle survey", v: "+$1.20" }, { i: Coins, n: "Cash out to USDT", v: "Sent", ok: true }].map((r) => (
+                    <div key={r.n} className="flex items-center gap-3 rounded-2xl bg-sky-soft/70 p-3">
+                      <span className="grid h-10 w-10 place-items-center rounded-xl bg-white text-sky-600 shadow-sm"><r.i className="h-5 w-5" /></span>
+                      <p className="flex-1 text-sm font-bold">{r.n}</p>
+                      <span className={`text-sm font-extrabold ${r.ok ? "text-mint" : "text-sky-600"}`}>{r.v}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="drift absolute -right-3 -top-5 rounded-2xl bg-white px-4 py-3 shadow-xl ring-1 ring-sky-100 sm:-right-8"><p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Today</p><p className="font-display text-lg font-extrabold text-mint">+$12.80</p></div>
+            </div>
+          </div>
+        </section>
+
+        {/* Ticker */}
+        <div className="overflow-hidden border-y border-border bg-white py-4" dir="ltr">
+          <div className="marquee flex w-max gap-10 whitespace-nowrap text-sm font-semibold text-muted-foreground">
+            {[...ticker, ...ticker].map((x, i) => <span key={i} className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-sky-400" />{x}</span>)}
+          </div>
+        </div>
+
+        {/* Ways */}
+        <section id="ways" className="scroll-mt-20 px-5 py-20 sm:px-8 lg:py-28">
+          <div className="mx-auto max-w-7xl">
+            <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+              <h2 className="max-w-xl text-4xl font-extrabold text-ink sm:text-5xl">Four ways to fill your wallet.</h2>
+              <p className="max-w-sm text-muted-foreground">Mix and match. Every offer shows the reward up front, so you always know what a task is worth.</p>
+            </div>
+            <div className="mt-12 grid gap-4 md:grid-cols-3">
+              {ways.map((w, i) => (
+                <div key={w.title} className={`group relative overflow-hidden rounded-[1.75rem] p-7 sm:p-8 ${w.span} ${i === 0 ? "bg-ink text-white" : i === 3 ? "sky-gradient" : "surface"}`}>
+                  <div className="flex items-start justify-between">
+                    <span className={`grid h-12 w-12 place-items-center rounded-2xl ${i === 0 ? "bg-sky-400 text-ink" : i === 3 ? "bg-white/20 text-white" : "bg-sky-soft text-sky-600"}`}><w.icon className="h-6 w-6" /></span>
+                    {w.tag && <span className={`rounded-full px-3 py-1 text-[11px] font-bold ${i === 0 ? "bg-white/10 text-sky-300" : "bg-white/20 text-white"}`}>{w.tag}</span>}
+                  </div>
+                  <h3 className="mt-10 text-2xl font-bold">{w.title}</h3>
+                  <p className={`mt-2 max-w-md text-sm leading-relaxed ${i === 0 ? "text-white/60" : i === 3 ? "text-white/85" : "text-muted-foreground"}`}>{w.text}</p>
+                  <ArrowUpRight className={`absolute bottom-7 end-7 h-6 w-6 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1 ${i === 0 || i === 3 ? "text-white/40" : "text-sky-300"}`} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Steps */}
+        <section id="steps" className="scroll-mt-20 bg-white px-5 py-20 sm:px-8 lg:py-28">
+          <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-2">
+            <div className="lg:sticky lg:top-28 lg:self-start">
+              <p className="text-sm font-bold text-sky-600">How it works</p>
+              <h2 className="mt-3 text-4xl font-extrabold text-ink sm:text-5xl">From sign-up to payout in three steps.</h2>
+              <div className="mt-8 grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+                {[{ i: ShieldCheck, t: "Secure account" }, { i: Zap, t: "Fast crediting" }, { i: Smartphone, t: "Works on any phone" }].map((x) => <div key={x.t} className="flex items-center gap-2.5 rounded-2xl bg-sky-soft px-4 py-3 text-sm font-bold"><x.i className="h-4 w-4 text-sky-600" />{x.t}</div>)}
+              </div>
+            </div>
+            <ol className="relative space-y-4">
+              {steps.map((s, i) => (
+                <li key={s.t} className="flex gap-5 rounded-[1.75rem] border border-border p-6 sm:p-8">
+                  <span className="font-display text-5xl font-extrabold leading-none text-sky-200">{i + 1}</span>
+                  <div><h3 className="text-xl font-bold text-ink">{s.t}</h3><p className="mt-2 leading-relaxed text-muted-foreground">{s.d}</p></div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section id="faq" className="scroll-mt-20 px-5 py-20 sm:px-8 lg:py-28">
+          <div className="mx-auto max-w-3xl">
+            <h2 className="text-center text-4xl font-extrabold text-ink sm:text-5xl">Questions, answered.</h2>
+            <Accordion type="single" collapsible className="mt-10 space-y-3">
+              {faqs.map((f, i) => (
+                <AccordionItem key={f.q} value={`f${i}`} className="surface border px-6">
+                  <AccordionTrigger className="py-5 text-start text-base font-bold hover:no-underline">{f.q}</AccordionTrigger>
+                  <AccordionContent className="pb-5 leading-relaxed text-muted-foreground">{f.a}</AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </div>
+        </section>
+
+        {/* CTA */}
+        <section className="px-5 pb-20 sm:px-8">
+          <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2.5rem] bg-ink px-7 py-14 text-center text-white sm:px-14 sm:py-20">
+            <div className="sky-dots absolute inset-0 opacity-30" />
+            <div className="relative">
+              <h2 className="mx-auto max-w-2xl text-4xl font-extrabold sm:text-5xl">Your first reward is a few minutes away.</h2>
+              <ul className="mx-auto mt-6 flex max-w-xl flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-white/70">{["Free forever", "No card needed", "Cash out in USDT"].map((x) => <li key={x} className="flex items-center gap-1.5"><Check className="h-4 w-4 text-sky-300" />{x}</li>)}</ul>
+              <Link href="/register"><Button size="lg" className="mt-9 h-14 rounded-full bg-sky-400 px-9 text-base font-extrabold text-ink hover:bg-sky-300">Create my account <ArrowRight className="ms-2 h-5 w-5 rtl:rotate-180" /></Button></Link>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-border bg-white px-5 py-10 sm:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <div><BrandLogo size="sm" /><p className="mt-3 text-sm text-muted-foreground">Small moments, real rewards.</p></div>
+          <div className="flex gap-6 text-sm font-semibold text-muted-foreground"><Link href="/login" className="hover:text-foreground">Sign in</Link><Link href="/register" className="hover:text-foreground">Join free</Link><a href="#faq" className="hover:text-foreground">FAQ</a></div>
+          <p className="text-xs text-muted-foreground">© {new Date().getFullYear()} Winzy</p>
+        </div>
+      </footer>
+    </div>
+  );
 }

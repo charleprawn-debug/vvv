@@ -1,48 +1,8 @@
-import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from "framer-motion";
-import type { MouseEvent, ReactNode } from "react";
+import { motion } from "framer-motion";
+import type { ReactNode } from "react";
 
-/**
- * Cursor-reactive 3D tilt wrapper. Wrap any card in <Tilt> to get a subtle
- * perspective tilt that follows the pointer, with a spring-based return to rest.
- */
-export function Tilt({
-  children,
-  className = "",
-  strength = 8,
-}: {
-  children: ReactNode;
-  className?: string;
-  strength?: number;
-}) {
-  const reduce = useReducedMotion();
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const rx = useSpring(useTransform(my, [-0.5, 0.5], [strength, -strength]), { stiffness: 200, damping: 20 });
-  const ry = useSpring(useTransform(mx, [-0.5, 0.5], [-strength, strength]), { stiffness: 200, damping: 20 });
-
-  const onMove = (e: MouseEvent<HTMLDivElement>) => {
-    if (reduce) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    mx.set((e.clientX - r.left) / r.width - 0.5);
-    my.set((e.clientY - r.top) / r.height - 0.5);
-  };
-  const onLeave = () => {
-    mx.set(0);
-    my.set(0);
-  };
-
-  return (
-    <div className={`scene-3d ${className}`}>
-      <motion.div
-        onMouseMove={onMove}
-        onMouseLeave={onLeave}
-        style={reduce ? undefined : { rotateX: rx, rotateY: ry }}
-        className="layer-3d h-full"
-      >
-        {children}
-      </motion.div>
-    </div>
-  );
+export function Tilt({ children, className = "" }: { children: ReactNode; className?: string; strength?: number }) {
+  return <div className={className}>{children}</div>;
 }
 
 /** Fade + rise entrance animation, triggered once when scrolled into view. */

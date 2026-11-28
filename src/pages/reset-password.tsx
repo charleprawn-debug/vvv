@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { useResetPassword } from "@workspace/api-client-react";
+import { AuthShell } from "@/components/auth-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -69,32 +70,14 @@ export default function ResetPassword() {
 
   if (!token) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 text-center">
-        <div className="space-y-4 max-w-md">
-          <h1 className="text-2xl font-bold text-destructive">Invalid Link</h1>
-          <p className="text-muted-foreground">The password reset link is missing or invalid.</p>
-          <Link href="/forgot-password">
-            <Button variant="outline" className="w-full">Request New Link</Button>
-          </Link>
-        </div>
-      </div>
+      <AuthShell title="This link has expired" subtitle="The password reset link is missing or no longer valid.">
+        <Link href="/forgot-password"><Button className="sky-gradient h-12 w-full rounded-full border-0 font-extrabold">Request a new link</Button></Link>
+      </AuthShell>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 relative overflow-hidden">
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/10 blur-[150px] rounded-full pointer-events-none" />
-      
-      <div className="w-full max-w-md bg-white border border-slate-200 p-8 rounded-2xl relative z-10 shadow-2xl">
-        <div className="text-center mb-8">
-          <Link href="/">
-            <h1 className="text-3xl font-bold text-red-600 tracking-tight cursor-pointer drop-shadow-[0_0_10px_rgba(0,255,135,0.3)] mb-2">
-              Nike<span className="text-red-400"> earn</span>
-            </h1>
-          </Link>
-          <p className="text-muted-foreground text-lg">Create new password</p>
-        </div>
-
+    <AuthShell title="Set a new password" subtitle="Choose something strong that you haven't used before." footer={<><Link href="/login"><span className="auth-link">Back to sign in</span></Link></>}>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <FormField
@@ -102,9 +85,9 @@ export default function ResetPassword() {
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-muted-foreground uppercase text-xs tracking-wider font-bold">New Password</FormLabel>
+                  <FormLabel className="text-sm font-bold text-ink">New Password</FormLabel>
                   <FormControl>
-                    <Input type="password" placeholder="••••••••" {...field} className="bg-slate-50 border-input focus-visible:ring-primary h-12" />
+                    <Input type="password" placeholder="••••••••" {...field} className="auth-input" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -115,9 +98,9 @@ export default function ResetPassword() {
               name="confirmPassword"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-muted-foreground uppercase text-xs tracking-wider font-bold">Confirm Password</FormLabel>
+                  <FormLabel className="text-sm font-bold text-ink">Confirm Password</FormLabel>
                   <FormControl>
-                    <Input type="password" placeholder="••••••••" {...field} className="bg-slate-50 border-input focus-visible:ring-primary h-12" />
+                    <Input type="password" placeholder="••••••••" {...field} className="auth-input" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -126,14 +109,13 @@ export default function ResetPassword() {
             
             <Button 
               type="submit" 
-              className="w-full h-12 text-black font-bold uppercase tracking-wider hover:bg-primary/90 shadow-[0_0_15px_rgba(0,255,135,0.2)]"
+              className="sky-gradient shadow-brand h-12 w-full rounded-full border-0 text-base font-extrabold"
               disabled={resetPasswordMutation.isPending}
             >
               {resetPasswordMutation.isPending ? <Loader2 className="animate-spin h-5 w-5" /> : "Reset Password"}
             </Button>
           </form>
         </Form>
-      </div>
-    </div>
+    </AuthShell>
   );
 }
