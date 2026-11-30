@@ -427,6 +427,7 @@ export const CreatePlatformBody = zod.object({
   apiKey: zod.string().optional(),
   apiEndpoint: zod.string().optional(),
   secretKey: zod.string().optional(),
+  postbackMethod: zod.enum(["get", "post"]).optional(),
   placement: zod.enum(["homepage", "sidebar", "dedicated"]),
   isEnabled: zod.boolean().optional(),
   // Custom postback param names (optional — built-in aliases used if omitted)
@@ -434,6 +435,7 @@ export const CreatePlatformBody = zod.object({
   paramAmount: zod.string().optional(),
   paramTxid: zod.string().optional(),
   paramStatus: zod.string().optional(),
+  paramSignature: zod.string().optional(),
 });
 
 export const CreatePlatformResponse = zod.object({
@@ -441,6 +443,14 @@ export const CreatePlatformResponse = zod.object({
   name: zod.string(),
   description: zod.string().nullish(),
   logoUrl: zod.string().nullish(),
+  apiEndpoint: zod.string().nullish(),
+  secretKey: zod.string().nullish(),
+  postbackMethod: zod.enum(["get", "post"]),
+  paramUserId: zod.string().nullish(),
+  paramAmount: zod.string().nullish(),
+  paramTxid: zod.string().nullish(),
+  paramStatus: zod.string().nullish(),
+  paramSignature: zod.string().nullish(),
   placement: zod.enum(["homepage", "sidebar", "dedicated"]),
   isEnabled: zod.boolean(),
   createdAt: zod.coerce.date(),
@@ -456,6 +466,14 @@ export const ListAllPlatformsResponse = zod.object({
       name: zod.string(),
       description: zod.string().nullish(),
       logoUrl: zod.string().nullish(),
+      apiEndpoint: zod.string().nullish(),
+      secretKey: zod.string().nullish(),
+      postbackMethod: zod.enum(["get", "post"]),
+      paramUserId: zod.string().nullish(),
+      paramAmount: zod.string().nullish(),
+      paramTxid: zod.string().nullish(),
+      paramStatus: zod.string().nullish(),
+      paramSignature: zod.string().nullish(),
       placement: zod.enum(["homepage", "sidebar", "dedicated"]),
       isEnabled: zod.boolean(),
       createdAt: zod.coerce.date(),
@@ -477,6 +495,7 @@ export const UpdatePlatformBody = zod.object({
   apiKey: zod.string().optional(),
   apiEndpoint: zod.string().optional(),
   secretKey: zod.string().optional(),
+  postbackMethod: zod.enum(["get", "post"]).optional(),
   placement: zod.enum(["homepage", "sidebar", "dedicated"]).optional(),
   isEnabled: zod.boolean().optional(),
   // Custom postback param names (optional — built-in aliases used if omitted)
@@ -484,6 +503,7 @@ export const UpdatePlatformBody = zod.object({
   paramAmount: zod.string().optional(),
   paramTxid: zod.string().optional(),
   paramStatus: zod.string().optional(),
+  paramSignature: zod.string().optional(),
 });
 
 export const UpdatePlatformResponse = zod.object({
@@ -491,6 +511,14 @@ export const UpdatePlatformResponse = zod.object({
   name: zod.string(),
   description: zod.string().nullish(),
   logoUrl: zod.string().nullish(),
+  apiEndpoint: zod.string().nullish(),
+  secretKey: zod.string().nullish(),
+  postbackMethod: zod.enum(["get", "post"]),
+  paramUserId: zod.string().nullish(),
+  paramAmount: zod.string().nullish(),
+  paramTxid: zod.string().nullish(),
+  paramStatus: zod.string().nullish(),
+  paramSignature: zod.string().nullish(),
   placement: zod.enum(["homepage", "sidebar", "dedicated"]),
   isEnabled: zod.boolean(),
   createdAt: zod.coerce.date(),

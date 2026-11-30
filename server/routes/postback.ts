@@ -8,8 +8,14 @@ import {
 } from "@workspace/db";
 import { eq, and } from "drizzle-orm";
 import { logger } from "../lib/logger";
-
+import { createHash, timingSafeEqual } from "node:crypto";
 const router = Router();
+
+type PostbackOptions = {
+  allowReversals?: boolean;
+  signatureVerified?: boolean;
+  responseText?: string;
+};
 
 /**
  * Generic offerwall postback handler.
@@ -39,6 +45,7 @@ async function handlePostback(
   platform: typeof platformsTable.$inferSelect,
   q: Record<string, string>,
   res: Response,
+  options: PostbackOptions = {},
 ) {
   if (!platform.isEnabled) {
     res.status(403).send("ERROR: Platform disabled");
@@ -70,16 +77,16 @@ async function handlePostback(
   const amount = parseFloat(rawAmt);
 
   // FIXED: missing operators (||)
-  if (isNaN(amount) || amount <= 0) {
+  if (isNaN(amount) || amount === 0 || (!options.allowReversals && amount < 0)) {
     logger.warn({ rawAmt }, "Postback: invalid amount");
     res.status(400).send("ERROR: Invalid amount");
     return;
   }
 
-  // User receives 67% of the incoming amount
-  const userAmount = amount * 0.67;
+  // Credit the exact amount received from the offerwall.
+  const userAmount = amount;
 
-  if (platform.secretKey) {
+  if (platform.secretKey && !options.signatureVerified) {
     // FIXED: missing operator (||)
     if (!secret || secret !== platform.secretKey) {
       logger.warn({ platformId: platform.id, secret: "***" }, "Postback: invalid secret");
@@ -106,7 +113,8 @@ async function handlePostback(
     return;
   }
 
- const description = `[${platform.name}] Offer #${txid}`;
+  const isReversal = userAmount < 0;
+  const description = `[${platform.name}] ${isReversal ? "Reversal" : "Offer"} #${txid}`;
   const [duplicate] = await db
     .select({ id: transactionsTable.id })
     .from(transactionsTable)
@@ -120,7 +128,7 @@ async function handlePostback(
 
   if (duplicate) {
     logger.info({ uid, txid }, "Postback: duplicate transaction, ignoring");
-    res.send("OK");
+    res.send(options.responseText ?? "OK");
     return;
   }
 
@@ -152,7 +160,7 @@ async function handlePostback(
 
     await tx.insert(transactionsTable).values({
       userId:        uid,
-      type:          "earning",
+      type:          isReversal ? "refund" : "earning",
       amount:        userAmount.toFixed(8),
       balanceBefore: before.toFixed(8),
       balanceAfter:  after.toFixed(8),
@@ -162,7 +170,7 @@ async function handlePostback(
   });
 
   logger.info({ uid, amount: userAmount, platform: platform.name, txid }, "Postback: credited");
-  res.send("OK");
+  res.send(options.responseText ?? "OK");
 }
 
 
@@ -189,6 +197,89 @@ async function loadPlatformById(
 
 // ─── Route 1: /api/postback/:platformId  (standard) ──────────────────────────
 
+// POST supports OfferY's signed server-to-server callback. GET below remains
+// unchanged for existing offerwalls. Other POST integrations may use the same
+// generic user_id/amount/txid/secret parameters as the GET route.
+router.post("/postback/:platformId", async (req: Request, res: Response) => {
+  const platformId = parseInt(req.params.platformId as string);
+  if (isNaN(platformId)) {
+    res.status(400).send("ERROR: Invalid platform");
+    return;
+  }
+
+  const platform = await loadPlatformById(platformId, res);
+  if (!platform) return;
+
+  if (platform.postbackMethod !== "post") {
+    res.status(405).send("ERROR: This platform is configured for GET postbacks");
+    return;
+  }
+
+  const submitted = { ...req.query, ...(req.body ?? {}) } as Record<string, unknown>;
+  const q = Object.fromEntries(
+    Object.entries(submitted).map(([key, value]) => [
+      key,
+      typeof value === "string" || typeof value === "number" ? String(value) : "",
+    ]),
+  ) as Record<string, string>;
+  const mappedValue = (configuredName: string | null, ...aliases: string[]) => {
+    const configuredValue = configuredName ? q[configuredName] : undefined;
+    return configuredValue || aliases.map((name) => q[name]).find(Boolean) || "";
+  };
+
+  // Generic POST uses the existing aliases; OfferY POST is selected when its
+  // configured signature field is present and always receives an "ok" reply.
+  const signature = mappedValue(platform.paramSignature, "signature", "sig");
+  if (!signature) {
+    await handlePostback(platform, q, res, { responseText: "ok" });
+    return;
+  }
+
+  const subId = mappedValue(platform.paramUserId, "subId", "user_id", "uid", "user");
+  const transId = mappedValue(platform.paramTxid, "transId", "txid", "trans_id", "transaction_id");
+  const reward = mappedValue(platform.paramAmount, "reward", "amount", "payout");
+  const status = mappedValue(platform.paramStatus, "status");
+  if (!platform.secretKey || !subId || !transId || !reward || !signature || !status) {
+    res.status(400).send("ERROR: Missing OfferY postback fields or secret");
+    return;
+  }
+
+  const expected = createHash("md5")
+    .update(`${subId}${transId}${reward}${platform.secretKey}`)
+    .digest("hex");
+  const expectedBytes = Buffer.from(expected, "hex");
+  const receivedBytes = /^[a-fA-F0-9]{32}$/.test(signature)
+    ? Buffer.from(signature, "hex")
+    : Buffer.alloc(0);
+  if (
+    receivedBytes.length !== expectedBytes.length ||
+    !timingSafeEqual(receivedBytes, expectedBytes)
+  ) {
+    logger.warn({ platformId }, "OfferY postback: invalid signature");
+    res.status(403).send("ERROR: Invalid signature");
+    return;
+  }
+
+  if (q.debug === "1") {
+    res.send("ok");
+    return;
+  }
+
+  const rewardAmount = Number(reward);
+  if (!Number.isFinite(rewardAmount) || rewardAmount <= 0 || !["1", "2"].includes(status)) {
+    res.status(400).send("ERROR: Invalid reward or status");
+    return;
+  }
+
+  const amount = status === "2" ? String(-Math.abs(rewardAmount)) : reward;
+  await handlePostback(
+    platform,
+    { user_id: subId, amount, txid: transId },
+    res,
+    { allowReversals: true, signatureVerified: true, responseText: "ok" },
+  );
+});
+
 router.get("/postback/:platformId", async (req: Request, res: Response) => {
   const platformId = parseInt(req.params.platformId as string);
 
@@ -200,6 +291,11 @@ router.get("/postback/:platformId", async (req: Request, res: Response) => {
 
   const platform = await loadPlatformById(platformId, res);
   if (!platform) return;
+
+  if (platform.postbackMethod !== "get") {
+    res.status(405).send("ERROR: This platform is configured for POST postbacks");
+    return;
+  }
 
   await handlePostback(platform, req.query as Record<string, string>, res);
 });
@@ -251,6 +347,11 @@ router.get("/file", async (req: Request, res: Response) => {
         "Either add &pid={PLATFORM_ID} to the URL, " +
         "or make sure the Secret Key in admin matches the hash sent by the offerwall.",
       );
+    return;
+  }
+
+  if (platform.postbackMethod !== "get") {
+    res.status(405).send("ERROR: This platform is configured for POST postbacks");
     return;
   }
 

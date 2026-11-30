@@ -10,6 +10,7 @@ export const platformsTable = pgTable("platforms", {
   apiKey: text("api_key"),
   apiEndpoint: text("api_endpoint"),
   secretKey: text("secret_key"),
+  postbackMethod: text("postback_method").notNull().default("get"),
   placement: platformPlacementEnum("placement").notNull().default("dedicated"),
   isEnabled: boolean("is_enabled").notNull().default(true),
   // Custom postback param names — optional, fall back to defaults if null
@@ -17,6 +18,7 @@ export const platformsTable = pgTable("platforms", {
   paramAmount: text("param_amount"),
   paramTxid: text("param_txid"),
   paramStatus: text("param_status"),
+  paramSignature: text("param_signature"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

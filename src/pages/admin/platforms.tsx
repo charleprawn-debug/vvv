@@ -15,12 +15,14 @@ import { useToast } from "@/hooks/use-toast";
 
 const BASE_URL = window.location.origin;
 
-function PostbackUrl({ platformId, secretKey }: { platformId: number; secretKey?: string }) {
+function PostbackUrl({ platformId, secretKey, postbackMethod = "get" }: { platformId: number; secretKey?: string; postbackMethod?: "get" | "post" }) {
   const [copied, setCopied] = useState(false);
   const [copiedFile, setCopiedFile] = useState(false);
 
   // Standard URL: /api/postback/:id
-  const standardUrl = `${BASE_URL}/api/postback/${platformId}?user_id={USER_ID}&amount={AMOUNT}&txid={TXN_ID}&secret={YOUR_SECRET}`;
+  const standardUrl = postbackMethod === "post"
+    ? `${BASE_URL}/api/postback/${platformId}`
+    : `${BASE_URL}/api/postback/${platformId}?user_id={USER_ID}&amount={AMOUNT}&txid={TXN_ID}&secret={YOUR_SECRET}`;
   // CPX Research / fixed-path URL: /file (platform identified by hash matching secretKey)
   const fileUrl = `${BASE_URL}/file?status={status}&trans_id={trans_id}&user_id={user_id}&sub_id={subid}&sub_id_2={subid_2}&amount_local={amount_local}&amount_usd={amount_usd}&offer_id={offer_ID}&hash={secure_hash}&ip_click={ip_click}`;
 
@@ -38,7 +40,7 @@ function PostbackUrl({ platformId, secretKey }: { platformId: number; secretKey?
           {copied ? <Check className="h-3.5 w-3.5 text-primary" /> : <Copy className="h-3.5 w-3.5" />}
         </button>
       </div>
-      {secretKey && (
+      {secretKey && postbackMethod === "get" && (
         <div className="flex items-center gap-1.5">
           <span className="text-[9px] font-bold text-blue-600 bg-blue-50 border border-blue-200 px-1 py-0.5 rounded shrink-0">CPX</span>
           <code className="text-xs font-mono text-blue-600 truncate max-w-[170px]">{fileUrl.slice(0, 32)}…</code>
@@ -133,6 +135,7 @@ export default function AdminPlatforms() {
                 <TableHeader className="bg-muted/50">
                   <TableRow className="border-border">
                     <TableHead className="font-bold">Name</TableHead>
+                    <TableHead className="font-bold">Method</TableHead>
                     <TableHead className="font-bold">Postback URL</TableHead>
                     <TableHead className="font-bold">Offer URL</TableHead>
                     <TableHead className="font-bold">Status</TableHead>
@@ -142,7 +145,7 @@ export default function AdminPlatforms() {
                 </TableHeader>
                 <TableBody>
                   {isLoading ? (
-                    <TableRow><TableCell colSpan={6} className="text-center py-10"><Loader2 className="animate-spin h-6 w-6 mx-auto text-primary" /></TableCell></TableRow>
+                    <TableRow><TableCell colSpan={7} className="text-center py-10"><Loader2 className="animate-spin h-6 w-6 mx-auto text-primary" /></TableCell></TableRow>
                   ) : data?.platforms?.map((p: any) => {
                     const isFeatured = p.placement === "homepage";
                     const hasCustomParams = p.paramUserId || p.paramAmount || p.paramTxid || p.paramStatus;
@@ -163,9 +166,15 @@ export default function AdminPlatforms() {
                           </div>
                         </TableCell>
                         <TableCell>
+                          <Badge variant="outline" className={p.postbackMethod === "post" ? "border-blue-300 text-blue-700" : "border-slate-300 text-slate-700"}>
+                            {(p.postbackMethod || "get").toUpperCase()}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
                           <PostbackUrl
                             platformId={p.id}
                             secretKey={p.secretKey}
+                            postbackMethod={p.postbackMethod || "get"}
                           />
                         </TableCell>
                         <TableCell>
@@ -212,7 +221,7 @@ export default function AdminPlatforms() {
                   })}
                   {(!data?.platforms || data.platforms.length === 0) && !isLoading && (
                     <TableRow>
-                      <TableCell colSpan={6} className="text-center py-12 text-muted-foreground">
+                      <TableCell colSpan={7} className="text-center py-12 text-muted-foreground">
                         No platforms yet. Add your first offerwall above.
                       </TableCell>
                     </TableRow>
@@ -240,6 +249,7 @@ function PlatformDialog({ platform }: { platform?: any }) {
   const [logoUrl, setLogoUrl] = useState(platform?.logoUrl || "");
   const [apiEndpoint, setApiEndpoint] = useState(platform?.apiEndpoint || "");
   const [secretKey, setSecretKey] = useState(platform?.secretKey || "");
+  const [postbackMethod, setPostbackMethod] = useState<"get" | "post">(platform?.postbackMethod || "get");
   const [placement, setPlacement] = useState<any>(platform?.placement || "dedicated");
   const [isEnabled, setIsEnabled] = useState(platform?.isEnabled ?? true);
   // Custom postback param names
@@ -247,14 +257,16 @@ function PlatformDialog({ platform }: { platform?: any }) {
   const [paramAmount, setParamAmount] = useState(platform?.paramAmount || "");
   const [paramTxid, setParamTxid] = useState(platform?.paramTxid || "");
   const [paramStatus, setParamStatus] = useState(platform?.paramStatus || "");
+  const [paramSignature, setParamSignature] = useState(platform?.paramSignature || "");
 
   const handleSave = () => {
     const payload: any = {
-      name, description, logoUrl, apiEndpoint, secretKey, placement, isEnabled,
+      name, description, logoUrl, apiEndpoint, secretKey, postbackMethod, placement, isEnabled,
       paramUserId: paramUserId.trim() || undefined,
       paramAmount: paramAmount.trim() || undefined,
       paramTxid:   paramTxid.trim()   || undefined,
       paramStatus: paramStatus.trim() || undefined,
+      paramSignature: paramSignature.trim() || undefined,
     };
     const mutation = platform
       ? updatePlatform.mutateAsync({ platformId: platform.id, data: payload })
@@ -270,7 +282,7 @@ function PlatformDialog({ platform }: { platform?: any }) {
   };
 
   const isPending = createPlatform.isPending || updatePlatform.isPending;
-  const hasCustomParams = paramUserId || paramAmount || paramTxid || paramStatus;
+  const hasCustomParams = paramUserId || paramAmount || paramTxid || paramStatus || paramSignature;
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -313,10 +325,19 @@ function PlatformDialog({ platform }: { platform?: any }) {
               <PostbackUrl
                 platformId={platform.id}
                 secretKey={secretKey}
+                postbackMethod={postbackMethod}
               />
-              <p className="text-xs text-muted-foreground">Paste this URL in the offerwall's postback settings.</p>
+              <p className="text-xs text-muted-foreground">Configured method: <strong>{postbackMethod.toUpperCase()}</strong>. Paste the standard URL in the offerwall's postback settings.</p>
             </div>
           )}
+          <div className="space-y-1.5">
+            <Label className="text-xs text-muted-foreground uppercase tracking-wider font-bold">Postback Method</Label>
+            <select className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" value={postbackMethod} onChange={e => setPostbackMethod(e.target.value as "get" | "post")}>
+              <option value="get">GET (query parameters)</option>
+              <option value="post">POST (form or JSON body)</option>
+            </select>
+            <p className="text-xs text-muted-foreground">The server will accept only the selected method. Existing platforms default to GET.</p>
+          </div>
           <div className="space-y-1.5">
             <Label className="text-xs text-muted-foreground uppercase tracking-wider font-bold">Logo URL</Label>
             <Input placeholder="https://..." value={logoUrl} onChange={e => setLogoUrl(e.target.value)} className="font-mono text-sm" />
@@ -353,8 +374,8 @@ function PlatformDialog({ platform }: { platform?: any }) {
             {showAdvanced && (
               <div className="p-4 space-y-3 border-t border-border bg-card">
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  Override the postback query parameter names for this platform. Leave blank to use the defaults.
-                  Useful for platforms like <span className="text-foreground font-semibold">CPX Research</span> that use different param names.
+                  Override the incoming postback field names for this platform. Leave blank to use built-in defaults.
+                  These mappings work with both GET query parameters and POST form/JSON fields.
                 </p>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1">
@@ -365,7 +386,7 @@ function PlatformDialog({ platform }: { platform?: any }) {
                       onChange={e => setParamUserId(e.target.value)}
                       className="font-mono text-xs h-9"
                     />
-                    <p className="text-[10px] text-muted-foreground">Default: <code>user_id</code></p>
+                    <p className="text-[10px] text-muted-foreground">GET: <code>user_id</code> · OfferY: <code>subId</code></p>
                   </div>
                   <div className="space-y-1">
                     <Label className="text-xs font-bold text-muted-foreground">Amount param</Label>
@@ -375,7 +396,7 @@ function PlatformDialog({ platform }: { platform?: any }) {
                       onChange={e => setParamAmount(e.target.value)}
                       className="font-mono text-xs h-9"
                     />
-                    <p className="text-[10px] text-muted-foreground">Default: <code>amount</code></p>
+                    <p className="text-[10px] text-muted-foreground">GET: <code>amount</code> · OfferY: <code>reward</code></p>
                   </div>
                   <div className="space-y-1">
                     <Label className="text-xs font-bold text-muted-foreground">Transaction ID param</Label>
@@ -385,7 +406,7 @@ function PlatformDialog({ platform }: { platform?: any }) {
                       onChange={e => setParamTxid(e.target.value)}
                       className="font-mono text-xs h-9"
                     />
-                    <p className="text-[10px] text-muted-foreground">Default: <code>txid</code></p>
+                    <p className="text-[10px] text-muted-foreground">GET: <code>txid</code> · OfferY: <code>transId</code></p>
                   </div>
                   <div className="space-y-1">
                     <Label className="text-xs font-bold text-muted-foreground">Status param</Label>
@@ -395,8 +416,27 @@ function PlatformDialog({ platform }: { platform?: any }) {
                       onChange={e => setParamStatus(e.target.value)}
                       className="font-mono text-xs h-9"
                     />
-                    <p className="text-[10px] text-muted-foreground">Optional / info only</p>
+                    <p className="text-[10px] text-muted-foreground">OfferY: <code>status</code></p>
                   </div>
+                  <div className="space-y-1">
+                    <Label className="text-xs font-bold text-muted-foreground">Signature param</Label>
+                    <Input
+                      placeholder="signature"
+                      value={paramSignature}
+                      onChange={e => setParamSignature(e.target.value)}
+                      className="font-mono text-xs h-9"
+                    />
+                    <p className="text-[10px] text-muted-foreground">OfferY: <code>signature</code></p>
+                  </div>
+                </div>
+                <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3">
+                  <p className="text-xs text-emerald-800 font-semibold mb-1">Example — OfferY POST:</p>
+                  <div className="text-[11px] text-emerald-700 font-mono space-y-0.5">
+                    <div>User ID: <strong>subId</strong> · Amount: <strong>reward</strong></div>
+                    <div>Transaction ID: <strong>transId</strong> · Status: <strong>status</strong></div>
+                    <div>Signature: <strong>signature</strong></div>
+                  </div>
+                  <p className="text-[10px] text-emerald-800 mt-1">Select POST above, then use this endpoint in OfferY. Custom names are used both to map fields and verify the signature.</p>
                 </div>
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                   <p className="text-xs text-blue-800 font-semibold mb-1">Example — CPX Research:</p>

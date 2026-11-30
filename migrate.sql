@@ -70,6 +70,7 @@ CREATE TABLE IF NOT EXISTS platforms (
   api_key      TEXT,
   api_endpoint TEXT,
   secret_key   TEXT,
+  postback_method TEXT NOT NULL DEFAULT 'get',
   placement    platform_placement NOT NULL DEFAULT 'dedicated',
   is_enabled   BOOLEAN NOT NULL DEFAULT TRUE,
   created_at   TIMESTAMP NOT NULL DEFAULT NOW(),
@@ -123,3 +124,5 @@ ALTER TABLE platforms ADD COLUMN IF NOT EXISTS param_user_id TEXT;
 ALTER TABLE platforms ADD COLUMN IF NOT EXISTS param_amount   TEXT;
 ALTER TABLE platforms ADD COLUMN IF NOT EXISTS param_txid     TEXT;
 ALTER TABLE platforms ADD COLUMN IF NOT EXISTS param_status   TEXT;
+ALTER TABLE platforms ADD COLUMN IF NOT EXISTS postback_method TEXT NOT NULL DEFAULT 'get';
+ALTER TABLE platforms ADD COLUMN IF NOT EXISTS param_signature TEXT;

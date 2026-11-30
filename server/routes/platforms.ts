@@ -24,10 +24,12 @@ function formatPlatformAdmin(p: typeof platformsTable.$inferSelect) {
   return {
     ...formatPlatform(p),
     secretKey: p.secretKey,
+    postbackMethod: p.postbackMethod,
     paramUserId: p.paramUserId,
     paramAmount: p.paramAmount,
     paramTxid: p.paramTxid,
     paramStatus: p.paramStatus,
+    paramSignature: p.paramSignature,
   };
 }
 

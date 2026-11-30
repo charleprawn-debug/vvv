@@ -81,6 +81,7 @@ export type TransactionStatus = "completed" | "pending" | "failed";
 export type WithdrawalStatus = "pending" | "approved" | "rejected" | "paid";
 export type WithdrawalNetwork = "BEP20" | "TRC20" | "SHAM_CASH" | "SYRIATEL_CASH" | "COENEX_EMAIL";
 export type PlatformPlacement = "homepage" | "sidebar" | "dedicated";
+export type PostbackMethod = "get" | "post";
 export type AdminRole = "admin" | "super_admin";
 export type UserStatus = "active" | "disabled" | "unverified";
 
@@ -140,6 +141,14 @@ export interface Platform {
   name: string;
   description?: string | null;
   logoUrl?: string | null;
+  apiEndpoint?: string | null;
+  secretKey?: string | null;
+  postbackMethod?: PostbackMethod;
+  paramUserId?: string | null;
+  paramAmount?: string | null;
+  paramTxid?: string | null;
+  paramStatus?: string | null;
+  paramSignature?: string | null;
   placement: PlatformPlacement;
   isEnabled: boolean;
   createdAt: string;
@@ -156,6 +165,12 @@ export interface CreatePlatformBody {
   apiKey?: string;
   apiEndpoint?: string;
   secretKey?: string;
+  postbackMethod?: PostbackMethod;
+  paramUserId?: string;
+  paramAmount?: string;
+  paramTxid?: string;
+  paramStatus?: string;
+  paramSignature?: string;
   placement: PlatformPlacement;
   isEnabled?: boolean;
 }
@@ -167,6 +182,12 @@ export interface UpdatePlatformBody {
   apiKey?: string;
   apiEndpoint?: string;
   secretKey?: string;
+  postbackMethod?: PostbackMethod;
+  paramUserId?: string;
+  paramAmount?: string;
+  paramTxid?: string;
+  paramStatus?: string;
+  paramSignature?: string;
   placement?: PlatformPlacement;
   isEnabled?: boolean;
 }
