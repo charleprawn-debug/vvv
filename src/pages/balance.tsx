@@ -1,4 +1,6 @@
 import { Layout } from "@/components/layout";
+import { PageHeading } from "@/components/page-heading";
+import headingImage from "@/assets/winzy-hero.jpg";
 import { useGetBalance } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -20,6 +22,7 @@ export default function Balance() {
 
   return (
     <Layout>
+      <PageHeading image={headingImage} eyebrow="Wallet" title="Your balance" description="Everything you've earned, ready when you are." />
       <div className="space-y-8 max-w-4xl mx-auto">
         <Reveal className="flex items-center justify-between">
           <div>

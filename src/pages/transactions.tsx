@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Layout } from "@/components/layout";
+import { PageHeading } from "@/components/page-heading";
+import headingImage from "@/assets/winzy-games.jpg";
 import { useListTransactions, ListTransactionsType } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -21,6 +23,7 @@ export default function Transactions() {
 
   return (
     <Layout>
+      <PageHeading image={headingImage} eyebrow="Activity" title="Every reward, in one place" description="Track what came in and what went out." />
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row justify-between gap-4 sm:items-center">
           <div>

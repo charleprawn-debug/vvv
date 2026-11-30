@@ -1,4 +1,6 @@
 import { Layout } from "@/components/layout";
+import { PageHeading } from "@/components/page-heading";
+import headingImage from "@/assets/winzy-friends.jpg";
 import { useGetMe, useUpdateProfile, useChangePassword, getGetMeQueryKey } from "@workspace/api-client-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -76,6 +78,7 @@ export default function Settings() {
 
   return (
     <Layout>
+      <PageHeading image={headingImage} eyebrow="Account" title="Your profile" description="Update your details and keep your account secure." />
       <div className="space-y-8 max-w-4xl mx-auto">
         <div>
           <h2 className="text-3xl font-extrabold tracking-tight uppercase">Settings</h2>

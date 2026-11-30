@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Layout } from "@/components/layout";
+import { PageHeading } from "@/components/page-heading";
+import headingImage from "@/assets/winzy-friends.jpg";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -79,6 +81,7 @@ export default function Withdraw() {
 
   return (
     <Layout>
+      <PageHeading image={headingImage} eyebrow="Cash out" title="Withdraw your earnings" description="Send your balance to the method you prefer." />
       <div className="space-y-8 max-w-6xl mx-auto">
         <Reveal>
           <h2 className="text-3xl font-extrabold tracking-tight text-foreground">Withdraw Funds</h2>
