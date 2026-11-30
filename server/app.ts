@@ -17,6 +17,8 @@ app.use(
           id: req.id,
           method: req.method,
           url: req.url?.split("?")[0],
+          contentType: req.headers["content-type"],
+          contentLength: req.headers["content-length"],
         };
       },
       res(res) {
