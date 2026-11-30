@@ -231,6 +231,14 @@ router.post("/postback/:platformId", async (req: Request, res: Response) => {
     return configuredValue || aliases.map(readParam).find(Boolean) || "";
   };
 
+  const isOfferY = /offery/i.test(platform.name) || /offery\.io/i.test(platform.apiEndpoint ?? "");
+  if (isOfferY && readParam("debug") === "1") {
+    // OfferY dashboard/debug checks must be acknowledged without crediting a balance.
+    logger.info({ platformId }, "OfferY debug postback acknowledged without credit");
+    res.send("ok");
+    return;
+  }
+
   // Generic POST uses the existing aliases; OfferY POST is selected when its
   // configured signature field is present and always receives an "ok" reply.
   const signature = mappedValue(platform.paramSignature, "signature", "sig");
@@ -238,7 +246,6 @@ router.post("/postback/:platformId", async (req: Request, res: Response) => {
     const subId = mappedValue(platform.paramUserId, "subId", "user_id", "uid", "user");
     const transId = mappedValue(platform.paramTxid, "transId", "txid", "trans_id", "transaction_id");
     const reward = mappedValue(platform.paramAmount, "reward", "amount", "payout");
-    const isOfferY = /offery/i.test(platform.name) || /offery\.io/i.test(platform.apiEndpoint ?? "");
     if (isOfferY && subId && reward && !transId) {
       // OfferY's dashboard test sends only SubID and Payout. Acknowledge it
       // without crediting any balance; real callbacks require signature+txid.
