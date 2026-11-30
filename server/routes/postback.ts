@@ -222,15 +222,30 @@ router.post("/postback/:platformId", async (req: Request, res: Response) => {
       typeof value === "string" || typeof value === "number" ? String(value) : "",
     ]),
   ) as Record<string, string>;
+  const caseInsensitiveValues = new Map(
+    Object.entries(q).map(([key, value]) => [key.toLowerCase(), value]),
+  );
+  const readParam = (name: string) => q[name] || caseInsensitiveValues.get(name.toLowerCase()) || "";
   const mappedValue = (configuredName: string | null, ...aliases: string[]) => {
-    const configuredValue = configuredName ? q[configuredName] : undefined;
-    return configuredValue || aliases.map((name) => q[name]).find(Boolean) || "";
+    const configuredValue = configuredName ? readParam(configuredName) : "";
+    return configuredValue || aliases.map(readParam).find(Boolean) || "";
   };
 
   // Generic POST uses the existing aliases; OfferY POST is selected when its
   // configured signature field is present and always receives an "ok" reply.
   const signature = mappedValue(platform.paramSignature, "signature", "sig");
   if (!signature) {
+    const subId = mappedValue(platform.paramUserId, "subId", "user_id", "uid", "user");
+    const transId = mappedValue(platform.paramTxid, "transId", "txid", "trans_id", "transaction_id");
+    const reward = mappedValue(platform.paramAmount, "reward", "amount", "payout");
+    const isOfferY = /offery/i.test(platform.name) || /offery\.io/i.test(platform.apiEndpoint ?? "");
+    if (isOfferY && subId && reward && !transId) {
+      // OfferY's dashboard test sends only SubID and Payout. Acknowledge it
+      // without crediting any balance; real callbacks require signature+txid.
+      logger.info({ platformId }, "OfferY test postback acknowledged without credit");
+      res.send("ok");
+      return;
+    }
     await handlePostback(platform, q, res, { responseText: "ok" });
     return;
   }
