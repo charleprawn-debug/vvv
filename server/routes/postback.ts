@@ -77,7 +77,7 @@ async function handlePostback(
   }
 
   // User receives 67% of the incoming amount
-  const userAmount = amount * 0.67;
+  const userAmount = amount;
 
   if (platform.secretKey) {
     // FIXED: missing operator (||)
