@@ -58,7 +58,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen flex w-full bg-background text-foreground">
-      <aside className="hidden lg:flex flex-col w-60 border-r border-border bg-sidebar shrink-0">
+      <aside className="hidden lg:flex flex-col w-60 border-r border-border bg-white shrink-0">
         <div className="p-5 border-b border-border">
           <Link href="/"><BrandLogo size="sm" /></Link>
           <div className="mt-2 flex items-center gap-1.5">
@@ -84,14 +84,14 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
       </aside>
 
       <main className="flex-1 flex flex-col min-w-0">
-        <header className="lg:hidden flex items-center justify-between p-4 border-b border-border bg-sidebar sticky top-0 z-50">
+        <header className="lg:hidden flex items-center justify-between p-4 border-b border-border bg-white sticky top-0 z-50">
           <div className="flex items-center gap-2">
             <BrandLogo size="sm" />
             <span className="text-[10px] text-primary font-bold uppercase tracking-widest hidden sm:block">Admin</span>
           </div>
           <Sheet>
             <SheetTrigger asChild><Button variant="ghost" size="icon"><Menu className="h-5 w-5" /></Button></SheetTrigger>
-            <SheetContent side="left" className="w-60 p-0 bg-sidebar border-border">
+            <SheetContent side="left" className="w-60 p-0 bg-white border-border">
               <div className="p-5 border-b border-border">
                 <BrandLogo size="sm" />
                 <div className="mt-2 flex items-center gap-1.5">

@@ -5,74 +5,19 @@ import { ArrowUpRight, CheckCircle2, ChevronRight, Clock3, ExternalLink, Gamepad
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Layout } from "@/components/layout";
-import { Reveal } from "@/components/motion-fx";
 
 const money = (value?: string | number | null) => new Intl.NumberFormat("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(Number(value ?? 0));
 function buildOfferUrl(template: string, userId: number) { return template.replace(/\{USER_ID\}/g, String(userId)).replace(/\[USER_ID\]/g, String(userId)).replace(/%7BUSER_ID%7D/g, String(userId)); }
-
 export default function Dashboard() {
-  const { data: stats_, isLoading: statsLoading } = useGetDashboardStats();
-  const { data: balanceData, isLoading: balanceLoading } = useGetBalance();
-  const { data: platformsData } = useListPlatforms();
-  const { data: user } = useGetMe();
+  const { data: stats_, isLoading: statsLoading } = useGetDashboardStats(); const { data: balanceData, isLoading: balanceLoading } = useGetBalance(); const { data: platformsData } = useListPlatforms(); const { data: user } = useGetMe();
   const [featuredPlatform, setFeaturedPlatform] = useState<any>(null);
   useEffect(() => { const list = platformsData?.platforms ?? []; setFeaturedPlatform(list.find((p: any) => p.placement === "homepage" && p.isEnabled && p.apiEndpoint) ?? list.find((p: any) => p.isEnabled && p.apiEndpoint) ?? null); }, [platformsData]);
   const offerUrl = featuredPlatform && user?.id ? buildOfferUrl(featuredPlatform.apiEndpoint, user.id) : featuredPlatform?.apiEndpoint;
-
   const platforms: any[] = (platformsData?.platforms ?? []).filter((p: any) => p.isEnabled && p.apiEndpoint);
-  const boosts = ["+20% Boost", "Hot", "New", "+10% Boost"];
-  const stats = [
-    { label: "All-time earned", value: stats_?.totalEarned, icon: TrendingUp, color: "text-emerald-400" },
-    { label: "Withdrawn", value: stats_?.totalWithdrawn, icon: CheckCircle2, color: "text-foreground" },
-    { label: "In review", value: stats_?.pendingWithdrawals, icon: Clock3, color: "text-amber-400" },
-  ];
-
-  return <Layout><div className="space-y-5">
-    <section className="grid gap-3 lg:grid-cols-[1.1fr_1fr]">
-      <div className="balance-glow relative overflow-hidden rounded-xl border border-white/[0.07] p-5 sm:p-6">
-        <div className="sky-dots pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom_right,black,transparent_70%)]" />
-        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <div className="min-w-0">
-            <p className="flex items-center gap-2 text-xs font-semibold text-muted-foreground"><WalletCards className="h-4 w-4 text-sky-400" />Wallet balance</p>
-            {balanceLoading ? <Skeleton className="mt-3 h-11 w-44 bg-white/10" /> : <p className="num mt-2 font-display text-4xl font-extrabold text-white sm:text-5xl">${money(balanceData?.balance)} <span className="text-base font-bold text-sky-400">USDT</span></p>}
-          </div>
-          <div className="flex shrink-0 gap-2">
-            <Link href="/platforms"><Button className="h-10 rounded-lg bg-sky-500 px-4 font-bold text-white hover:bg-sky-400"><Gamepad2 className="me-2 h-4 w-4" />Earn</Button></Link>
-            <Link href="/withdraw"><Button variant="outline" className="h-10 rounded-lg border-white/10 bg-white/5 px-4 font-bold text-white hover:bg-white/10 hover:text-white">Cash out <ArrowUpRight className="ms-1.5 h-4 w-4" /></Button></Link>
-          </div>
-        </div>
-      </div>
-      <div className="grid grid-cols-3 divide-x divide-white/[0.07] overflow-hidden rounded-xl border border-white/[0.07] bg-card rtl:divide-x-reverse">
-        {stats.map((m) => <div key={m.label} className="flex min-w-0 flex-col justify-between gap-3 p-4">
-          <m.icon className={`h-4 w-4 ${m.color}`} />
-          <div className="min-w-0"><p className="truncate text-[11px] font-semibold text-muted-foreground">{m.label}</p>{statsLoading ? <Skeleton className="mt-1 h-6 w-16 bg-white/10" /> : <p className={`num truncate text-xl font-extrabold ${m.color}`}>${money(m.value)}</p>}</div>
-        </div>)}
-      </div>
-    </section>
-
-    <section>
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="flex items-center gap-2 text-lg font-extrabold">Offers for you <span className="flex items-center gap-1 rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-bold text-emerald-400"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />Live</span></h2>
-        <Link href="/transactions" className="flex items-center gap-1 text-xs font-bold text-muted-foreground hover:text-foreground">History <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" /></Link>
-      </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {!platformsData ? Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-[118px] rounded-xl bg-card" />) : platforms.length === 0 ? <div className="col-span-full rounded-xl border border-dashed border-white/10 bg-card p-6 text-center text-sm text-muted-foreground">New offerwalls are on the way.</div> : platforms.map((p: any, i: number) => {
-          const active = featuredPlatform?.id === p.id;
-          return <button key={p.id} type="button" onClick={() => setFeaturedPlatform(p)} className={`offer-card relative flex flex-col items-start gap-3 rounded-xl border border-white/[0.07] bg-card p-4 text-start ${active ? "active-ring" : ""}`}>
-            <span className="absolute end-2.5 top-2.5 rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-extrabold text-amber-400">{boosts[i % boosts.length]}</span>
-            <span className="grid h-11 w-11 place-items-center overflow-hidden rounded-lg bg-elevated">{p.logoUrl ? <img src={p.logoUrl} alt="" className="h-full w-full object-cover" /> : <span className="text-sm font-extrabold text-sky-400">{p.name.slice(0, 2).toUpperCase()}</span>}</span>
-            <span className="w-full min-w-0"><span className="block truncate text-sm font-bold">{p.name}</span><span className="block truncate text-[11px] text-muted-foreground">{p.description || "Games, surveys & tasks"}</span></span>
-          </button>;
-        })}
-      </div>
-    </section>
-
-    <section className="overflow-hidden rounded-xl border border-white/[0.07] bg-card">
-      <div className="flex items-center justify-between gap-3 border-b border-white/[0.07] px-4 py-3">
-        <p className="flex min-w-0 items-center gap-2 text-sm font-bold"><LayoutGrid className="h-4 w-4 shrink-0 text-sky-400" /><span className="truncate">{featuredPlatform?.name ?? "Offerwall"}</span></p>
-        {offerUrl && <a href={offerUrl} target="_blank" rel="noopener noreferrer" className="flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-sky-400 hover:bg-elevated">Open <ExternalLink className="h-3 w-3" /></a>}
-      </div>
-      {featuredPlatform && offerUrl ? <iframe key={featuredPlatform.id} src={offerUrl} className="block w-full border-0 bg-background" style={{ height: "min(680px, 75vh)" }} allow="fullscreen" title={featuredPlatform.name} /> : !platformsData ? <div className="space-y-3 p-5">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-14 w-full rounded-lg bg-elevated" />)}</div> : <div className="grid min-h-[260px] place-items-center p-8 text-center"><div><Zap className="mx-auto h-7 w-7 text-sky-400" /><p className="mt-3 font-bold">Pick an offerwall above to start</p><Link href="/platforms"><Button className="mt-4 rounded-lg bg-sky-500 font-bold text-white hover:bg-sky-400"><Sparkles className="me-2 h-4 w-4" />All offerwalls</Button></Link></div></div>}
-    </section>
+  const stats = [{ label: "All-time earned", value: stats_?.totalEarned, icon: TrendingUp, color: "text-emerald-600" }, { label: "Withdrawn", value: stats_?.totalWithdrawn, icon: CheckCircle2, color: "text-primary" }, { label: "In review", value: stats_?.pendingWithdrawals, icon: Clock3, color: "text-amber-600" }];
+  return <Layout><div className="space-y-6">
+    <section className="grid gap-4 lg:grid-cols-[1.25fr_.75fr]"><div className="balance-glow relative overflow-hidden rounded-2xl p-5 text-white sm:p-7"><div className="sky-dots pointer-events-none absolute inset-0 opacity-20" /><div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between"><div><p className="flex items-center gap-2 text-xs font-bold text-blue-100"><WalletCards className="h-4 w-4" /> Wallet balance</p>{balanceLoading ? <Skeleton className="mt-3 h-11 w-44 bg-white/20" /> : <p className="num mt-2 text-4xl font-extrabold sm:text-5xl">${money(balanceData?.balance)} <span className="text-base text-blue-100">USDT</span></p>}<p className="mt-2 text-xs text-blue-100">Available to withdraw when you reach the minimum.</p></div><div className="flex gap-2"><Link href="/platforms"><Button className="h-10 rounded-xl bg-white px-4 font-extrabold text-primary hover:bg-blue-50"><Gamepad2 className="me-2 h-4 w-4" />Earn now</Button></Link><Link href="/withdraw"><Button variant="outline" className="h-10 rounded-xl border-white/30 bg-white/10 px-4 font-bold text-white hover:bg-white/20 hover:text-white">Cash out <ArrowUpRight className="ms-1 h-4 w-4" /></Button></Link></div></div></div><div className="grid grid-cols-1 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-white sm:grid-cols-3 sm:divide-x sm:divide-y-0 rtl:sm:divide-x-reverse">{stats.map((m) => <div key={m.label} className="flex items-center gap-4 p-4 sm:block sm:p-5"><m.icon className={`h-5 w-5 ${m.color}`} /><div className="sm:mt-7"><p className="text-xs font-semibold text-muted-foreground">{m.label}</p>{statsLoading ? <Skeleton className="mt-1 h-6 w-16" /> : <p className={`num mt-1 text-xl font-extrabold ${m.color}`}>${money(m.value)}</p>}</div></div>)}</div></section>
+    <section><div className="mb-3 flex items-center justify-between"><div><p className="text-xs font-bold uppercase tracking-wide text-primary">Your opportunities</p><h2 className="mt-1 text-xl font-extrabold text-slate-950">Earn your way</h2></div><Link href="/platforms" className="flex items-center gap-1 text-xs font-bold text-primary">View all <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" /></Link></div><div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">{!platformsData ? Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-[116px] rounded-2xl" />) : platforms.length === 0 ? <div className="col-span-full rounded-2xl border border-dashed border-border bg-white p-8 text-center text-sm text-muted-foreground">New opportunities are on the way.</div> : platforms.map((p: any, i: number) => <button key={p.id} type="button" onClick={() => setFeaturedPlatform(p)} className={`offer-card relative flex items-center gap-3 rounded-2xl border bg-white p-4 text-start ${featuredPlatform?.id === p.id ? "active-ring" : "border-border"}`}><span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl bg-blue-50 text-primary">{p.logoUrl ? <img src={p.logoUrl} alt="" className="h-full w-full object-cover" /> : <span className="text-sm font-extrabold">{p.name.slice(0, 2).toUpperCase()}</span>}</span><span className="min-w-0"><span className="block truncate text-sm font-extrabold text-slate-900">{p.name}</span><span className="mt-1 block truncate text-[11px] text-muted-foreground">{i % 2 ? "Surveys & tasks" : "Games & rewards"}</span></span></button>)}</div></section>
+    <section className="overflow-hidden rounded-2xl border border-border bg-white"><div className="flex items-center justify-between gap-3 border-b border-border px-4 py-4 sm:px-5"><p className="flex min-w-0 items-center gap-2 text-sm font-extrabold"><span className="grid h-8 w-8 place-items-center rounded-lg bg-blue-50 text-primary"><LayoutGrid className="h-4 w-4" /></span><span className="truncate">{featuredPlatform?.name ?? "Your earning space"}</span></p>{offerUrl && <a href={offerUrl} target="_blank" rel="noopener noreferrer" className="flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs font-extrabold text-primary hover:bg-blue-50">Open <ExternalLink className="h-3 w-3" /></a>}</div>{featuredPlatform && offerUrl ? <iframe key={featuredPlatform.id} src={offerUrl} className="block w-full border-0 bg-white" style={{ height: "min(680px, 72vh)", minHeight: "420px" }} allow="fullscreen" title={featuredPlatform.name} /> : <div className="grid min-h-[280px] place-items-center p-8 text-center"><div><Zap className="mx-auto h-8 w-8 text-primary" /><p className="mt-3 font-extrabold text-slate-900">Choose an opportunity to begin</p><Link href="/platforms"><Button className="mt-4 rounded-xl bg-primary font-bold"><Sparkles className="me-2 h-4 w-4" />Browse opportunities</Button></Link></div></div>}</section>
   </div></Layout>;
 }
