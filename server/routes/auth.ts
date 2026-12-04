@@ -113,12 +113,12 @@ router.post("/auth/login", async (req, res) => {
     res.status(400).json({ error: "Invalid input" });
     return;
   }
-  const { email, password } = parsed.data;
+  const { email: loginIdentifier, password } = parsed.data;
 
   const [user] = await db
     .select()
     .from(usersTable)
-    .where(eq(usersTable.email, email.toLowerCase()))
+    .where(or(eq(usersTable.email, loginIdentifier.toLowerCase()), eq(usersTable.username, loginIdentifier)))
     .limit(1);
 
   if (!user || !user.passwordHash) {

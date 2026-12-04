@@ -77,7 +77,7 @@ export default function Register() {
                     <FormItem>
                       <FormLabel className="text-sm font-bold text-foreground">Name</FormLabel>
                       <FormControl>
-                        <Input placeholder="Your name" autoComplete="name" {...field} className="auth-input" />
+                        <Input placeholder="Your name" {...field} autoComplete="username" className="auth-input" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

@@ -57,12 +57,12 @@ export default function Login() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel className="text-sm font-bold text-foreground">
-                        Email
+                        Email or name
                       </FormLabel>
                       <FormControl>
                         <Input
-                          placeholder="you@example.com"
-                          autoComplete="email"
+                          placeholder="you@example.com or your name"
+                          autoComplete="username"
                           {...field}
                           className="auth-input"
                         />
