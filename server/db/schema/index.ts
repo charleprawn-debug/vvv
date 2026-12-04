@@ -9,3 +9,4 @@ export * from "./passwordResets";
 export * from "./legalDocuments";
 export * from "./legalDocumentVersions";
 export * from "./userLegalConsents";
+export * from "./adminResetChallenges";

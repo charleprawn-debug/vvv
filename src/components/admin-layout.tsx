@@ -1,14 +1,14 @@
 import { Link, useLocation } from "wouter";
 import { useGetMe } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
-import { LogOut, LayoutDashboard, Users, ArrowDownUp, Gamepad2, ShieldCheck, KeyRound, Menu, ChevronLeft, FileText } from "lucide-react";
+import { LogOut, LayoutDashboard, Users, ArrowDownUp, Gamepad2, ShieldCheck, KeyRound, Menu, ChevronLeft, FileText, Trash2, type LucideIcon } from "lucide-react";
 import { removeToken } from "@/lib/auth";
 import { useQueryClient } from "@tanstack/react-query";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useEffect } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 
-const adminNavItems = [
+const adminNavItems: { href: string; label: string; icon: LucideIcon; superAdminOnly?: boolean }[] = [
   { href: "/admin/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/withdrawals", label: "Withdrawals", icon: ArrowDownUp },
@@ -16,6 +16,7 @@ const adminNavItems = [
   { href: "/admin/admins", label: "Admins", icon: ShieldCheck },
   { href: "/admin/verifications", label: "Verif. Codes", icon: KeyRound },
   { href: "/admin/legal-documents", label: "Legal documents", icon: FileText },
+  { href: "/admin/database-reset", label: "Database reset", icon: Trash2, superAdminOnly: true },
 ];
 
 export function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -45,7 +46,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
 
   const NavLinks = ({ closeSheet }: { closeSheet?: () => void }) => (
     <>
-      {adminNavItems.map((item) => (
+      {adminNavItems.filter((item) => !item.superAdminOnly || user.isSuperAdmin).map((item) => (
         <Link key={item.href} href={item.href} onClick={closeSheet}>
           <div className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all cursor-pointer text-sm font-medium ${
             location === item.href ? "brand-gradient text-white shadow-brand" : "text-muted-foreground hover:bg-secondary hover:text-foreground"

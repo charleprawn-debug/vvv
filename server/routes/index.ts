@@ -11,6 +11,7 @@ import dashboardRouter from "./dashboard";
 import verificationsRouter from "./verifications";
 import postbackRouter from "./postback";
 import legalRouter from "./legal";
+import databaseResetRouter from "./database-reset";
 
 const router: IRouter = Router();
 
@@ -26,5 +27,6 @@ router.use(dashboardRouter);
 router.use(verificationsRouter);
 router.use(postbackRouter);
 router.use(legalRouter);
+router.use(databaseResetRouter);
 
 export default router;

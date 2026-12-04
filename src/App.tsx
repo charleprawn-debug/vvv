@@ -25,6 +25,7 @@ import AdminPlatforms from "@/pages/admin/platforms";
 import AdminAdmins from "@/pages/admin/admins";
 import AdminVerifications from "@/pages/admin/verifications";
 import AdminLegalDocuments from "@/pages/admin/legal-documents";
+import AdminDatabaseReset from "@/pages/admin/database-reset";
 
 const queryClient = new QueryClient();
 
@@ -53,6 +54,7 @@ function Router() {
       <Route path="/admin/admins" component={AdminAdmins} />
       <Route path="/admin/verifications" component={AdminVerifications} />
       <Route path="/admin/legal-documents" component={AdminLegalDocuments} />
+      <Route path="/admin/database-reset" component={AdminDatabaseReset} />
       
       <Route component={NotFound} />
     </Switch>

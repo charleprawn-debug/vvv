@@ -270,6 +270,19 @@ CREATE UNIQUE INDEX IF NOT EXISTS user_legal_consents_user_versions_idx
 CREATE INDEX IF NOT EXISTS user_legal_consents_accepted_at_idx
   ON user_legal_consents(accepted_at);
 
+CREATE TABLE IF NOT EXISTS admin_reset_challenges (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token_hash TEXT NOT NULL UNIQUE,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  expires_at TIMESTAMP NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS admin_reset_challenges_user_id_idx
+  ON admin_reset_challenges(user_id);
+CREATE INDEX IF NOT EXISTS admin_reset_challenges_expires_at_idx
+  ON admin_reset_challenges(expires_at);
+
 -- ============================================================
 -- END OF SCHEMA
 -- ============================================================
