@@ -7,8 +7,9 @@ import { adminResetChallengesTable, adminsTable, usersTable } from "@workspace/d
 import { requireSuperAdmin } from "../lib/auth";
 
 const router = Router();
+const prepareSchema = z.object({ preservePlatforms: z.boolean().default(false) });
 const confirmationSchema = z.object({
-  challengeToken: z.string().regex(/^[a-f0-9]{64}$/i),
+  challengeToken: z.string().regex(/^[a-f0-9]{63}[01]$/i),
 });
 const RESET_DELAY_MS = 15_000;
 const CHALLENGE_TTL_MS = 5 * 60_000;
@@ -16,7 +17,7 @@ const CHALLENGE_TTL_MS = 5 * 60_000;
 class InvalidResetChallengeError extends Error {}
 class AdminNoLongerAuthorizedError extends Error {}
 
-const clearApplicationTablesSql = `
+const clearApplicationTablesSql = (preservePlatforms: boolean) => `
 DO $$
 DECLARE target_table RECORD;
 BEGIN
@@ -25,6 +26,7 @@ BEGIN
     FROM pg_tables
     WHERE schemaname = 'public'
       AND tablename NOT IN ('users', 'admins', '__drizzle_migrations', 'drizzle_migrations')
+      ${preservePlatforms ? "AND tablename NOT IN ('platforms', 'reward_settings')" : ""}
   LOOP
     EXECUTE format('TRUNCATE TABLE %I.%I RESTART IDENTITY CASCADE', 'public', target_table.tablename);
   END LOOP;
@@ -32,12 +34,20 @@ END $$;
 `;
 
 router.post("/admin/database-reset/prepare", requireSuperAdmin, async (req, res) => {
+  const parsed = prepareSchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({ error: "Invalid reset options." });
+    return;
+  }
+
   const userId = req.userId!;
   const now = new Date();
   await db.delete(adminResetChallengesTable).where(lt(adminResetChallengesTable.expiresAt, now));
   await db.delete(adminResetChallengesTable).where(eq(adminResetChallengesTable.userId, userId));
 
-  const challengeToken = randomBytes(32).toString("hex");
+  // Keep 252 bits of entropy and encode the selected preservation mode in the
+  // final bit. Hashing the full token binds that choice to the safety challenge.
+  const challengeToken = `${randomBytes(32).toString("hex").slice(0, 63)}${parsed.data.preservePlatforms ? "1" : "0"}`;
   const tokenHash = createHash("sha256").update(challengeToken).digest("hex");
   const expiresAt = new Date(now.getTime() + CHALLENGE_TTL_MS);
   await db.insert(adminResetChallengesTable).values({ userId, tokenHash, createdAt: now, expiresAt });
@@ -47,6 +57,7 @@ router.post("/admin/database-reset/prepare", requireSuperAdmin, async (req, res)
     issuedAt: now.toISOString(),
     expiresAt: expiresAt.toISOString(),
     delaySeconds: RESET_DELAY_MS / 1000,
+    preservePlatforms: parsed.data.preservePlatforms,
   });
 });
 
@@ -79,9 +90,12 @@ router.post("/admin/database-reset/confirm", requireSuperAdmin, async (req, res)
         throw new AdminNoLongerAuthorizedError();
       }
 
+      const preservePlatforms = parsed.data.challengeToken.endsWith("1");
       // All public application tables are cleared in this transaction. Admin rows and their
       // linked user accounts, plus database migration metadata, are deliberately preserved.
-      await tx.execute(sql.raw(clearApplicationTablesSql));
+      // Platform records include postback configuration/secrets and per-platform shares;
+      // reward_settings carries the global share, so both are excluded together on request.
+      await tx.execute(sql.raw(clearApplicationTablesSql(preservePlatforms)));
 
       const adminUserIds = adminUsers.map((record) => record.userId);
       const deletedUsers = await tx
@@ -89,11 +103,17 @@ router.post("/admin/database-reset/confirm", requireSuperAdmin, async (req, res)
         .where(notInArray(usersTable.id, adminUserIds))
         .returning({ id: usersTable.id });
 
-      return { deletedUsers: deletedUsers.length, preservedAdminAccounts: adminUsers.length };
+      return {
+        deletedUsers: deletedUsers.length,
+        preservedAdminAccounts: adminUsers.length,
+        preservedPlatforms: preservePlatforms,
+      };
     });
 
     res.json({
-      message: "Database reset completed. Admin accounts were preserved.",
+      message: result.preservedPlatforms
+        ? "Database reset completed. Admin accounts and offerwall settings were preserved."
+        : "Database reset completed. Admin accounts were preserved.",
       ...result,
     });
   } catch (error) {
