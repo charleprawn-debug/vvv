@@ -15,6 +15,7 @@ import { useMutation } from "@tanstack/react-query";
 
 const registerSchema = z.object({
   email: z.string().email("Invalid email"),
+  username: z.string().min(2, "Name must be at least 2 characters").max(30),
   password: z.string().min(8, "Min 8 characters"),
 });
 type RegisterFormValues = z.infer<typeof registerSchema>;
@@ -25,7 +26,7 @@ export default function Register() {
   const { toast } = useToast();
   const form = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { email: "", password: "" },
+    defaultValues: { email: "", username: "", password: "" },
   });
 
   const registerMutation = useMutation({
@@ -64,6 +65,19 @@ export default function Register() {
                           {...field}
                           className="auth-input"
                         />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="username"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-sm font-bold text-foreground">Name</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Your name" autoComplete="name" {...field} className="auth-input" />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
