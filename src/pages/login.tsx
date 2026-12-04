@@ -50,7 +50,7 @@ export default function Login() {
   return (
     <AuthShell title="Welcome back" subtitle="Sign in to keep earning." footer={<>New to Winzy? <Link href="/register"><span className="auth-link">Create a free account</span></Link></>}>
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+              <form autoComplete="on" onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
                 <FormField
                   control={form.control}
                   name="email"
@@ -62,6 +62,7 @@ export default function Login() {
                       <FormControl>
                         <Input
                           placeholder="you@example.com"
+                          autoComplete="email"
                           {...field}
                           className="auth-input"
                         />
@@ -89,6 +90,7 @@ export default function Login() {
                         <Input
                           type="password"
                           placeholder="••••••••"
+                          autoComplete="current-password"
                           {...field}
                           className="auth-input"
                         />

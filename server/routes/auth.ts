@@ -45,7 +45,9 @@ router.post("/auth/register", async (req, res) => {
     res.status(400).json({ error: "Invalid input" });
     return;
   }
-  const { email, username, password } = parsed.data;
+  const { email, password } = parsed.data;
+  const emailName = email.split("@")[0].replace(/[^a-zA-Z0-9_]/g, "").slice(0, 24) || "user";
+  let username = parsed.data.username || emailName;
 
   const [existingEmail] = await db
     .select()
@@ -65,8 +67,7 @@ router.post("/auth/register", async (req, res) => {
     .limit(1);
 
   if (existingUsername) {
-    res.status(400).json({ error: "Username already taken" });
-    return;
+    username = `${emailName}_${crypto.randomBytes(3).toString("hex")}`.slice(0, 30);
   }
 
   const passwordHash = await hashPassword(password);

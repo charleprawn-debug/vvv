@@ -11,7 +11,7 @@ export const HealthCheckResponse = zod.object({
 });
 
 /**
- * @summary Register — create account directly with email, username and password
+ * @summary Register — create account directly with email and password
  */
 export const registerBodyUsernameMin = 3;
 export const registerBodyUsernameMax = 30;
@@ -22,7 +22,8 @@ export const RegisterBody = zod.object({
   username: zod
     .string()
     .min(registerBodyUsernameMin)
-    .max(registerBodyUsernameMax),
+    .max(registerBodyUsernameMax)
+    .optional(),
   password: zod.string().min(registerBodyPasswordMin),
 });
 
