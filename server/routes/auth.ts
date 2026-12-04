@@ -5,7 +5,7 @@ import {
   balancesTable,
   adminsTable,
 } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { eq, or } from "drizzle-orm";
 import {
   RegisterBody,
   LoginBody,
