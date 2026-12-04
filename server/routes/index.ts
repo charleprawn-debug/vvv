@@ -12,6 +12,7 @@ import verificationsRouter from "./verifications";
 import postbackRouter from "./postback";
 import legalRouter from "./legal";
 import databaseResetRouter from "./database-reset";
+import rewardSettingsRouter from "./reward-settings";
 
 const router: IRouter = Router();
 
@@ -28,5 +29,6 @@ router.use(verificationsRouter);
 router.use(postbackRouter);
 router.use(legalRouter);
 router.use(databaseResetRouter);
+router.use(rewardSettingsRouter);
 
 export default router;

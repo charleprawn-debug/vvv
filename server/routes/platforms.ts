@@ -30,6 +30,7 @@ function formatPlatformAdmin(p: typeof platformsTable.$inferSelect) {
     paramTxid: p.paramTxid,
     paramStatus: p.paramStatus,
     paramSignature: p.paramSignature,
+    rewardSharePercent: p.rewardSharePercent,
   };
 }
 
@@ -74,6 +75,7 @@ router.post("/platforms", requireAdmin, async (req, res) => {
     .insert(platformsTable)
     .values({
       ...parsed.data,
+      rewardSharePercent: parsed.data.rewardSharePercent == null ? null : parsed.data.rewardSharePercent.toFixed(2),
       isEnabled: parsed.data.isEnabled ?? true,
     })
     .returning();
@@ -92,7 +94,15 @@ router.patch("/platforms/:platformId", requireAdmin, async (req, res) => {
 
   const [updated] = await db
     .update(platformsTable)
-    .set({ ...parsed.data, updatedAt: new Date() })
+    .set({
+      ...parsed.data,
+      rewardSharePercent: parsed.data.rewardSharePercent === undefined
+        ? undefined
+        : parsed.data.rewardSharePercent === null
+          ? null
+          : parsed.data.rewardSharePercent.toFixed(2),
+      updatedAt: new Date(),
+    })
     .where(eq(platformsTable.id, platformId))
     .returning();
 

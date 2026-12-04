@@ -8,6 +8,7 @@ import {
 } from "@workspace/db";
 import { eq, and } from "drizzle-orm";
 import { logger } from "../lib/logger";
+import { applyRewardShare, getEffectiveRewardSharePercent } from "../lib/reward-settings";
 import { createHash, timingSafeEqual } from "node:crypto";
 const router = Router();
 
@@ -74,17 +75,14 @@ async function handlePostback(
     return;
   }
 
-  const amount = parseFloat(rawAmt);
+  const grossAmount = parseFloat(rawAmt);
 
   // FIXED: missing operators (||)
-  if (isNaN(amount) || amount === 0 || (!options.allowReversals && amount < 0)) {
+  if (!Number.isFinite(grossAmount) || grossAmount === 0 || (!options.allowReversals && grossAmount < 0)) {
     logger.warn({ rawAmt }, "Postback: invalid amount");
     res.status(400).send("ERROR: Invalid amount");
     return;
   }
-
-  // Credit the exact amount received from the offerwall.
-  const userAmount = amount;
 
   if (platform.secretKey && !options.signatureVerified) {
     // FIXED: missing operator (||)
@@ -113,7 +111,26 @@ async function handlePostback(
     return;
   }
 
-  const isReversal = userAmount < 0;
+  const isReversal = grossAmount < 0;
+  let rewardSharePercent = await getEffectiveRewardSharePercent(platform);
+  if (isReversal && options.allowReversals) {
+    const originalDescription = `[${platform.name}] Offer #${txid}`;
+    const [originalTransaction] = await db
+      .select({ rewardSharePercent: transactionsTable.rewardSharePercent })
+      .from(transactionsTable)
+      .where(and(
+        eq(transactionsTable.userId, uid),
+        eq(transactionsTable.description, originalDescription),
+        eq(transactionsTable.type, "earning"),
+      ))
+      .limit(1);
+    // Reverse the share the user actually received, not today's setting. Older
+    // transactions predate share tracking and were credited at 100%.
+    rewardSharePercent = originalTransaction?.rewardSharePercent == null
+      ? originalTransaction ? 100 : rewardSharePercent
+      : Number(originalTransaction.rewardSharePercent);
+  }
+  const userAmount = applyRewardShare(grossAmount, rewardSharePercent);
   const description = `[${platform.name}] ${isReversal ? "Reversal" : "Offer"} #${txid}`;
   const [duplicate] = await db
     .select({ id: transactionsTable.id })
@@ -162,6 +179,8 @@ async function handlePostback(
       userId:        uid,
       type:          isReversal ? "refund" : "earning",
       amount:        userAmount.toFixed(8),
+      grossAmount:   grossAmount.toFixed(8),
+      rewardSharePercent: rewardSharePercent.toFixed(2),
       balanceBefore: before.toFixed(8),
       balanceAfter:  after.toFixed(8),
       description,
@@ -169,7 +188,7 @@ async function handlePostback(
     });
   });
 
-  logger.info({ uid, amount: userAmount, platform: platform.name, txid }, "Postback: credited");
+  logger.info({ uid, grossAmount, userAmount, rewardSharePercent, platform: platform.name, txid }, "Postback: credited");
   res.send(options.responseText ?? "OK");
 }
 

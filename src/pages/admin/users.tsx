@@ -242,7 +242,7 @@ function UserActivityDialog({ user, onOpenChange }: { user: UserWithBalance | nu
                         <TableCell className="min-w-[145px] whitespace-nowrap text-xs text-slate-500">{dateTime(entry.createdAt)}</TableCell>
                         <TableCell><span className="font-bold capitalize text-slate-800">{entry.type}</span><span className="mt-0.5 block text-[10px] text-slate-400">Ledger #{entry.id}</span></TableCell>
                         <TableCell className="min-w-[210px] max-w-[290px] text-xs text-slate-600"><span className="line-clamp-2" title={entry.description}>{entry.description}</span><span className="mt-1 block text-[10px] text-slate-400">Before: {amount(entry.balanceBefore)} USDT</span></TableCell>
-                        <TableCell className={`whitespace-nowrap font-bold tabular-nums ${Number(entry.amount) >= 0 ? "text-emerald-700" : "text-rose-700"}`}>{Number(entry.amount) > 0 ? "+" : ""}{amount(entry.amount)} USDT</TableCell>
+                        <TableCell className={`whitespace-nowrap font-bold tabular-nums ${Number(entry.amount) >= 0 ? "text-emerald-700" : "text-rose-700"}`}><span>{Number(entry.amount) > 0 ? "+" : ""}{amount(entry.amount)} USDT</span>{entry.grossAmount != null && entry.rewardSharePercent != null && <span className="mt-1 block text-[10px] font-medium text-slate-500">Gross {amount(entry.grossAmount)} · User share {Number(entry.rewardSharePercent).toFixed(2)}%</span>}</TableCell>
                         <TableCell className="whitespace-nowrap text-xs font-semibold tabular-nums text-slate-700">{amount(entry.balanceAfter)} USDT</TableCell>
                         <TableCell><Badge variant="outline" className="capitalize">{entry.status}</Badge></TableCell>
                       </TableRow>)}

@@ -139,13 +139,14 @@ export default function AdminPlatforms() {
                     <TableHead className="font-bold">Postback URL</TableHead>
                     <TableHead className="font-bold">Offer URL</TableHead>
                     <TableHead className="font-bold">Status</TableHead>
+                    <TableHead className="font-bold">User share</TableHead>
                     <TableHead className="font-bold text-center">Featured</TableHead>
                     <TableHead className="text-right font-bold">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {isLoading ? (
-                    <TableRow><TableCell colSpan={7} className="text-center py-10"><Loader2 className="animate-spin h-6 w-6 mx-auto text-primary" /></TableCell></TableRow>
+                    <TableRow><TableCell colSpan={8} className="text-center py-10"><Loader2 className="animate-spin h-6 w-6 mx-auto text-primary" /></TableCell></TableRow>
                   ) : data?.platforms?.map((p: any) => {
                     const isFeatured = p.placement === "homepage";
                     const hasCustomParams = p.paramUserId || p.paramAmount || p.paramTxid || p.paramStatus;
@@ -189,6 +190,11 @@ export default function AdminPlatforms() {
                             {p.isEnabled ? 'Active' : 'Disabled'}
                           </Badge>
                         </TableCell>
+                        <TableCell>
+                          {p.rewardSharePercent == null
+                            ? <span className="text-xs font-semibold text-muted-foreground">Uses global default</span>
+                            : <span className="text-xs font-extrabold text-primary">{Number(p.rewardSharePercent).toFixed(2)}%</span>}
+                        </TableCell>
                         <TableCell className="text-center">
                           <button
                             onClick={() => handleSetFeatured(p.id, p.name, p.placement)}
@@ -221,7 +227,7 @@ export default function AdminPlatforms() {
                   })}
                   {(!data?.platforms || data.platforms.length === 0) && !isLoading && (
                     <TableRow>
-                      <TableCell colSpan={7} className="text-center py-12 text-muted-foreground">
+                      <TableCell colSpan={8} className="text-center py-12 text-muted-foreground">
                         No platforms yet. Add your first offerwall above.
                       </TableCell>
                     </TableRow>
@@ -258,10 +264,17 @@ function PlatformDialog({ platform }: { platform?: any }) {
   const [paramTxid, setParamTxid] = useState(platform?.paramTxid || "");
   const [paramStatus, setParamStatus] = useState(platform?.paramStatus || "");
   const [paramSignature, setParamSignature] = useState(platform?.paramSignature || "");
+  const [rewardSharePercent, setRewardSharePercent] = useState(platform?.rewardSharePercent ?? "");
 
   const handleSave = () => {
+    const shareValue = rewardSharePercent.trim() === "" ? null : Number(rewardSharePercent);
+    if (shareValue !== null && (!Number.isFinite(shareValue) || shareValue < 0 || shareValue > 100 || Math.round(shareValue * 100) !== shareValue * 100)) {
+      toast({ variant: "destructive", title: "Invalid user share", description: "Enter a percentage from 0 to 100 with up to 2 decimal places." });
+      return;
+    }
     const payload: any = {
       name, description, logoUrl, apiEndpoint, secretKey, postbackMethod, placement, isEnabled,
+      rewardSharePercent: shareValue,
       paramUserId: paramUserId.trim() || undefined,
       paramAmount: paramAmount.trim() || undefined,
       paramTxid:   paramTxid.trim()   || undefined,
@@ -341,6 +354,14 @@ function PlatformDialog({ platform }: { platform?: any }) {
           <div className="space-y-1.5">
             <Label className="text-xs text-muted-foreground uppercase tracking-wider font-bold">Logo URL</Label>
             <Input placeholder="https://..." value={logoUrl} onChange={e => setLogoUrl(e.target.value)} className="font-mono text-sm" />
+          </div>
+          <div className="space-y-1.5 rounded-xl border border-blue-100 bg-blue-50/60 p-3">
+            <Label className="text-xs text-blue-800 uppercase tracking-wider font-bold">User reward share override</Label>
+            <div className="relative">
+              <Input type="number" min="0" max="100" step="0.01" placeholder="Leave blank to use global default" value={rewardSharePercent} onChange={e => setRewardSharePercent(e.target.value)} className="bg-white pr-9" />
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">%</span>
+            </div>
+            <p className="text-xs text-blue-800">Blank inherits the global setting. Example: 75% means a 1.00 USDT platform reward credits 0.75 USDT to the user.</p>
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs text-muted-foreground uppercase tracking-wider font-bold">Placement</Label>

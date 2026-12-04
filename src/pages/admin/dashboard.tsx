@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
 import {
-  Activity, ArrowDownUp, ArrowRight, Clock3, Coins, Gamepad2, RotateCcw,
-  TrendingUp, UserPlus, Users, Wallet, RefreshCw,
+  Activity, ArrowDownUp, ArrowRight, Clock3, Gamepad2, Percent, RotateCcw,
+  Save, TrendingUp, UserPlus, Users, Wallet, RefreshCw,
 } from "lucide-react";
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart,
@@ -12,6 +12,7 @@ import {
 import { AdminLayout as Layout } from "@/components/admin-layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useGetAdminStats, getGetAdminStatsQueryKey } from "@workspace/api-client-react";
 import { customFetch } from "@/lib/api-client/custom-fetch";
@@ -25,6 +26,7 @@ type AdminAnalytics = {
   sources: { name: string; amount: number; count: number }[];
   totals: { earnings: number; withdrawals: number; newUsers: number; transactions: number };
 };
+type RewardSettings = { defaultRewardSharePercent: number; updatedAt: string | null };
 
 const money = (value: string | number | null | undefined) => {
   const parsed = Number(value ?? 0);
@@ -50,6 +52,9 @@ function ChartTooltip({ active, payload, label }: any) {
 
 export default function AdminDashboard() {
   const [range, setRange] = useState<Range>(30);
+  const [defaultShare, setDefaultShare] = useState("90");
+  const [savingShare, setSavingShare] = useState(false);
+  const [shareMessage, setShareMessage] = useState("");
   const queryClient = useQueryClient();
   const statsQuery = useGetAdminStats({ query: { refetchInterval: 60_000 } });
   const analyticsQuery = useQuery({
@@ -58,6 +63,13 @@ export default function AdminDashboard() {
     staleTime: 30_000,
     refetchInterval: 60_000,
   });
+  const rewardSettingsQuery = useQuery({
+    queryKey: ["admin-reward-settings"],
+    queryFn: () => customFetch<RewardSettings>("/api/admin/reward-settings"),
+  });
+  useEffect(() => {
+    if (rewardSettingsQuery.data) setDefaultShare(String(rewardSettingsQuery.data.defaultRewardSharePercent));
+  }, [rewardSettingsQuery.data]);
   const stats = statsQuery.data;
   const analytics = analyticsQuery.data;
 
@@ -83,6 +95,28 @@ export default function AdminDashboard() {
     void queryClient.invalidateQueries({ queryKey: getGetAdminStatsQueryKey() });
     void queryClient.invalidateQueries({ queryKey: ["admin-analytics"] });
   };
+  const saveDefaultShare = async () => {
+    const value = Number(defaultShare);
+    if (!defaultShare.trim() || !Number.isFinite(value) || value < 0 || value > 100 || Math.round(value * 100) !== value * 100) {
+      setShareMessage("Enter a percentage from 0 to 100 with up to 2 decimal places.");
+      return;
+    }
+    setSavingShare(true);
+    setShareMessage("");
+    try {
+      const saved = await customFetch<RewardSettings>("/api/admin/reward-settings", {
+        method: "PATCH",
+        body: JSON.stringify({ defaultRewardSharePercent: value }),
+      });
+      queryClient.setQueryData(["admin-reward-settings"], saved);
+      setDefaultShare(String(saved.defaultRewardSharePercent));
+      setShareMessage("Default share saved successfully.");
+    } catch {
+      setShareMessage("Could not save the default share. Please try again.");
+    } finally {
+      setSavingShare(false);
+    }
+  };
 
   return (
     <Layout>
@@ -102,6 +136,33 @@ export default function AdminDashboard() {
             <Link href="/admin/users"><Button size="sm" className="gap-2 rounded-xl">Manage users <ArrowRight className="h-4 w-4" /></Button></Link>
           </div>
         </section>
+
+        <Card className="overflow-hidden rounded-2xl border-blue-100 bg-gradient-to-br from-white to-blue-50/60 shadow-sm">
+          <CardContent className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div className="flex items-start gap-3">
+              <div className="rounded-xl bg-blue-100 p-2.5 text-blue-700"><Percent className="h-5 w-5" /></div>
+              <div>
+                <h2 className="font-extrabold text-slate-900">Default user reward share</h2>
+                <p className="mt-1 max-w-2xl text-sm text-slate-600">Applied to every offerwall unless that platform has its own override. Changes affect new postbacks only; past transactions keep their recorded share.</p>
+              </div>
+            </div>
+            <div className="flex w-full flex-col gap-2 sm:w-auto sm:min-w-[330px]">
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1">
+                  <Input aria-label="Default user reward share percentage" type="number" min="0" max="100" step="0.01" value={defaultShare} onChange={(event) => setDefaultShare(event.target.value)} className="pr-9 font-bold" />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">%</span>
+                </div>
+                <Button onClick={saveDefaultShare} disabled={savingShare || rewardSettingsQuery.isLoading} className="gap-2 rounded-xl">
+                  <Save className="h-4 w-4" /> {savingShare ? "Saving…" : "Save share"}
+                </Button>
+              </div>
+              <div className="flex items-center justify-between gap-3 text-xs">
+                <span className="text-slate-500">Example: 1.00 USDT gross → <b className="text-blue-700">{(Number(defaultShare || 0) / 100).toFixed(2)} USDT</b> user credit</span>
+                {shareMessage && <span role="status" className={shareMessage.startsWith("Could") || shareMessage.startsWith("Enter") ? "text-rose-600" : "text-emerald-700"}>{shareMessage}</span>}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
         <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {cards.map((item) => (

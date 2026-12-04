@@ -183,3 +183,19 @@ CREATE INDEX IF NOT EXISTS admin_reset_challenges_user_id_idx
   ON admin_reset_challenges(user_id);
 CREATE INDEX IF NOT EXISTS admin_reset_challenges_expires_at_idx
   ON admin_reset_challenges(expires_at);
+
+-- User reward share percentages (default 90%, optional per-platform override)
+ALTER TABLE platforms ADD COLUMN IF NOT EXISTS reward_share_percent NUMERIC(5,2);
+ALTER TABLE transactions ADD COLUMN IF NOT EXISTS gross_amount NUMERIC(20,8);
+ALTER TABLE transactions ADD COLUMN IF NOT EXISTS reward_share_percent NUMERIC(5,2);
+
+CREATE TABLE IF NOT EXISTS reward_settings (
+  id INTEGER PRIMARY KEY DEFAULT 1,
+  default_reward_share_percent NUMERIC(5,2) NOT NULL DEFAULT 90.00,
+  updated_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+INSERT INTO reward_settings (id, default_reward_share_percent)
+VALUES (1, 90.00)
+ON CONFLICT (id) DO NOTHING;

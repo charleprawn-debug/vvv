@@ -248,6 +248,8 @@ export const ListTransactionsResponse = zod.object({
       userId: zod.number(),
       type: zod.enum(["earning", "withdrawal", "adjustment", "refund"]),
       amount: zod.string(),
+      grossAmount: zod.string().nullish(),
+      rewardSharePercent: zod.string().nullish(),
       balanceBefore: zod.string(),
       balanceAfter: zod.string(),
       description: zod.string(),
@@ -280,6 +282,8 @@ export const ListAllTransactionsResponse = zod.object({
       userId: zod.number(),
       type: zod.enum(["earning", "withdrawal", "adjustment", "refund"]),
       amount: zod.string(),
+      grossAmount: zod.string().nullish(),
+      rewardSharePercent: zod.string().nullish(),
       balanceBefore: zod.string(),
       balanceAfter: zod.string(),
       description: zod.string(),
@@ -440,6 +444,7 @@ export const CreatePlatformBody = zod.object({
   paramTxid: zod.string().optional(),
   paramStatus: zod.string().optional(),
   paramSignature: zod.string().optional(),
+  rewardSharePercent: zod.number().min(0).max(100).refine((value) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-8, "Use up to two decimal places").nullable().optional(),
 });
 
 export const CreatePlatformResponse = zod.object({
@@ -455,6 +460,7 @@ export const CreatePlatformResponse = zod.object({
   paramTxid: zod.string().nullish(),
   paramStatus: zod.string().nullish(),
   paramSignature: zod.string().nullish(),
+  rewardSharePercent: zod.string().nullish(),
   placement: zod.enum(["homepage", "sidebar", "dedicated"]),
   isEnabled: zod.boolean(),
   createdAt: zod.coerce.date(),
@@ -478,6 +484,7 @@ export const ListAllPlatformsResponse = zod.object({
       paramTxid: zod.string().nullish(),
       paramStatus: zod.string().nullish(),
       paramSignature: zod.string().nullish(),
+      rewardSharePercent: zod.string().nullish(),
       placement: zod.enum(["homepage", "sidebar", "dedicated"]),
       isEnabled: zod.boolean(),
       createdAt: zod.coerce.date(),
@@ -508,6 +515,7 @@ export const UpdatePlatformBody = zod.object({
   paramTxid: zod.string().optional(),
   paramStatus: zod.string().optional(),
   paramSignature: zod.string().optional(),
+  rewardSharePercent: zod.number().min(0).max(100).refine((value) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-8, "Use up to two decimal places").nullable().optional(),
 });
 
 export const UpdatePlatformResponse = zod.object({
@@ -523,6 +531,7 @@ export const UpdatePlatformResponse = zod.object({
   paramTxid: zod.string().nullish(),
   paramStatus: zod.string().nullish(),
   paramSignature: zod.string().nullish(),
+  rewardSharePercent: zod.string().nullish(),
   placement: zod.enum(["homepage", "sidebar", "dedicated"]),
   isEnabled: zod.boolean(),
   createdAt: zod.coerce.date(),

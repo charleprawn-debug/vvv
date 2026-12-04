@@ -93,6 +93,8 @@ export interface Transaction {
   userId: number;
   type: TransactionType;
   amount: string;
+  grossAmount?: string | null;
+  rewardSharePercent?: string | null;
   balanceBefore: string;
   balanceAfter: string;
   description: string;
@@ -152,6 +154,7 @@ export interface Platform {
   paramTxid?: string | null;
   paramStatus?: string | null;
   paramSignature?: string | null;
+  rewardSharePercent?: string | null;
   placement: PlatformPlacement;
   isEnabled: boolean;
   createdAt: string;
@@ -174,6 +177,7 @@ export interface CreatePlatformBody {
   paramTxid?: string;
   paramStatus?: string;
   paramSignature?: string;
+  rewardSharePercent?: number | null;
   placement: PlatformPlacement;
   isEnabled?: boolean;
 }
@@ -191,6 +195,7 @@ export interface UpdatePlatformBody {
   paramTxid?: string;
   paramStatus?: string;
   paramSignature?: string;
+  rewardSharePercent?: number | null;
   placement?: PlatformPlacement;
   isEnabled?: boolean;
 }

@@ -86,7 +86,8 @@ export default function Transactions() {
                           <Badge variant="secondary" className=" text-[10px]">{tx.status}</Badge>
                         </TableCell>
                         <TableCell className={`text-right font-bold ${parseFloat(tx.amount) > 0 ? 'text-primary' : 'text-foreground'}`}>
-                          {parseFloat(tx.amount) > 0 ? '+' : ''}{tx.amount}
+                          <span className="block">{parseFloat(tx.amount) > 0 ? '+' : ''}{tx.amount}</span>
+                          {tx.grossAmount != null && tx.rewardSharePercent != null && <span className="mt-1 block text-[10px] font-medium text-muted-foreground">Gross {tx.grossAmount} · User share {Number(tx.rewardSharePercent).toFixed(2)}%</span>}
                         </TableCell>
                       </TableRow>
                     ))

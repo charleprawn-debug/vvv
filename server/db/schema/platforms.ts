@@ -1,4 +1,4 @@
-import { pgTable, serial, text, boolean, timestamp, pgEnum } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, boolean, timestamp, pgEnum, numeric } from "drizzle-orm/pg-core";
 
 export const platformPlacementEnum = pgEnum("platform_placement", ["homepage", "sidebar", "dedicated"]);
 
@@ -19,6 +19,7 @@ export const platformsTable = pgTable("platforms", {
   paramTxid: text("param_txid"),
   paramStatus: text("param_status"),
   paramSignature: text("param_signature"),
+  rewardSharePercent: numeric("reward_share_percent", { precision: 5, scale: 2 }),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

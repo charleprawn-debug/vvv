@@ -10,3 +10,4 @@ export * from "./legalDocuments";
 export * from "./legalDocumentVersions";
 export * from "./userLegalConsents";
 export * from "./adminResetChallenges";
+export * from "./rewardSettings";
