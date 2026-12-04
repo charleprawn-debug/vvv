@@ -1,269 +1,218 @@
-import { AdminLayout as Layout } from "@/components/admin-layout";
-import { useGetAdminStats } from "@workspace/api-client-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, Gamepad2, Coins, ArrowDownUp, Clock, TrendingUp, UserCheck, Activity } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
-import { Button } from "@/components/ui/button";
 import {
-  AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
-  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
+  Activity, ArrowDownUp, ArrowRight, Clock3, Coins, Gamepad2, RotateCcw,
+  TrendingUp, UserPlus, Users, Wallet, RefreshCw,
+} from "lucide-react";
+import {
+  Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart,
+  ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
+import { AdminLayout as Layout } from "@/components/admin-layout";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useGetAdminStats, getGetAdminStatsQueryKey } from "@workspace/api-client-react";
+import { customFetch } from "@/lib/api-client/custom-fetch";
 
-const earningsData = [
-  { month: "Jan", earnings: 1200, withdrawals: 900 },
-  { month: "Feb", earnings: 1800, withdrawals: 1200 },
-  { month: "Mar", earnings: 2400, withdrawals: 1900 },
-  { month: "Apr", earnings: 2100, withdrawals: 1700 },
-  { month: "May", earnings: 3200, withdrawals: 2600 },
-  { month: "Jun", earnings: 2900, withdrawals: 2300 },
-  { month: "Jul", earnings: 4100, withdrawals: 3400 },
-];
-
-const userGrowthData = [
-  { month: "Jan", users: 3200 },
-  { month: "Feb", users: 4800 },
-  { month: "Mar", users: 7200 },
-  { month: "Apr", users: 9100 },
-  { month: "May", users: 12400 },
-  { month: "Jun", users: 18700 },
-  { month: "Jul", users: 24300 },
-];
-
-const platformData = [
-  { name: "OfferToro", value: 35, color: "#f97316" },
-  { name: "CPX Research", value: 25, color: "#fb923c" },
-  { name: "Lootably", value: 20, color: "#fdba74" },
-  { name: "Adgate", value: 12, color: "#fed7aa" },
-  { name: "BitLabs", value: 8, color: "#ffedd5" },
-];
-
-const formatAdminAmount = (value: string | number | null | undefined) => {
-  const amount = Number(value ?? 0);
-  return Number.isFinite(amount) ? amount.toFixed(1) : "0.0";
+const palette = ["#1268d6", "#15a58a", "#ed9b32", "#7959dc", "#e15c72", "#2d9ac4"];
+const ranges = [7, 30, 90, 365] as const;
+type Range = (typeof ranges)[number];
+type AdminAnalytics = {
+  days: number;
+  daily: { date: string; earnings: number; withdrawals: number; newUsers: number; transactions: number }[];
+  sources: { name: string; amount: number; count: number }[];
+  totals: { earnings: number; withdrawals: number; newUsers: number; transactions: number };
 };
 
-const CustomTooltip = ({ active, payload, label }: any) => {
-  if (active && payload && payload.length) {
-    return (
-      <div className="bg-card border border-border rounded-xl p-3 shadow-lg text-xs">
-        <p className="font-bold text-foreground mb-1">{label}</p>
-        {payload.map((p: any, i: number) => (
-          <p key={i} style={{ color: p.color }} className="font-medium">
-            {p.name}: ${p.value?.toLocaleString()}
-          </p>
-        ))}
-      </div>
-    );
-  }
-  return null;
+const money = (value: string | number | null | undefined) => {
+  const parsed = Number(value ?? 0);
+  return Number.isFinite(parsed)
+    ? new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(parsed)
+    : "0.00";
 };
+const dayLabel = (value: string) => new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(new Date(`${value}T00:00:00`));
+
+function ChartTooltip({ active, payload, label }: any) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="rounded-xl border bg-white px-3 py-2.5 text-xs shadow-xl">
+      <p className="mb-1 font-bold text-slate-800">{label}</p>
+      {payload.map((point: any) => (
+        <p key={point.dataKey} className="py-0.5 font-semibold" style={{ color: point.color }}>
+          {point.name}: {point.dataKey === "newUsers" || point.dataKey === "transactions" ? Number(point.value).toLocaleString() : `${money(point.value)} USDT`}
+        </p>
+      ))}
+    </div>
+  );
+}
 
 export default function AdminDashboard() {
-  const { data: stats, isLoading } = useGetAdminStats();
+  const [range, setRange] = useState<Range>(30);
+  const queryClient = useQueryClient();
+  const statsQuery = useGetAdminStats({ query: { refetchInterval: 60_000 } });
+  const analyticsQuery = useQuery({
+    queryKey: ["admin-analytics", range],
+    queryFn: () => customFetch<AdminAnalytics>(`/api/dashboard/admin-analytics?days=${range}`),
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+  });
+  const stats = statsQuery.data;
+  const analytics = analyticsQuery.data;
 
-  const statCards = [
-    { label: "Total Users", value: stats?.totalUsers, sub: `${stats?.activeUsers ?? 0} active`, icon: Users, color: "text-blue-400", bg: "bg-blue-500/10", border: "border-blue-500/20" },
-    { label: "System Balance", value: `${formatAdminAmount(stats?.totalBalanceInSystem)} USDT`, sub: "across all wallets", icon: Coins, color: "text-yellow-400", bg: "bg-yellow-500/10", border: "border-yellow-500/20" },
-    { label: "Total Withdrawn", value: `${formatAdminAmount(stats?.totalWithdrawnAllTime)} USDT`, sub: "all time", icon: TrendingUp, color: "text-primary", bg: "bg-primary/10", border: "border-primary/20" },
-    { label: "Pending Withdrawals", value: stats?.pendingWithdrawals, sub: "awaiting review", icon: Clock, color: "text-sky-500", bg: "bg-sky-500/10", border: "border-sky-500/20" },
-    { label: "Active Platforms", value: stats?.totalPlatforms, sub: "offerwalls", icon: Gamepad2, color: "text-purple-400", bg: "bg-purple-500/10", border: "border-purple-500/20" },
-    { label: "Admins", value: "—", sub: "manage access", icon: UserCheck, color: "text-teal-400", bg: "bg-teal-500/10", border: "border-teal-500/20" },
+  const cards = [
+    { label: "Registered users", value: stats?.totalUsers?.toLocaleString(), sub: `${stats?.activeUsers ?? 0} active accounts`, icon: Users, tone: "blue" },
+    { label: "New today", value: stats?.newUsersToday?.toLocaleString(), sub: "Accounts created today", icon: UserPlus, tone: "violet" },
+    { label: "Wallet balance", value: `${money(stats?.totalBalanceInSystem)} USDT`, sub: "Across all user wallets", icon: Wallet, tone: "amber" },
+    { label: "Withdrawn all time", value: `${money(stats?.totalWithdrawnAllTime)} USDT`, sub: `${stats?.withdrawalsToday ?? 0} requests today`, icon: ArrowDownUp, tone: "green" },
+    { label: "Awaiting review", value: stats?.pendingWithdrawals?.toLocaleString(), sub: "Pending withdrawal requests", icon: Clock3, tone: "rose" },
+    { label: "Live offerwalls", value: stats?.totalPlatforms?.toLocaleString(), sub: "Connected reward sources", icon: Gamepad2, tone: "cyan" },
   ];
+  const toneClass: Record<string, string> = {
+    blue: "bg-blue-50 text-blue-700 ring-blue-100", violet: "bg-violet-50 text-violet-700 ring-violet-100",
+    amber: "bg-amber-50 text-amber-700 ring-amber-100", green: "bg-emerald-50 text-emerald-700 ring-emerald-100",
+    rose: "bg-rose-50 text-rose-700 ring-rose-100", cyan: "bg-cyan-50 text-cyan-700 ring-cyan-100",
+  };
+
+  const resetChartView = () => {
+    setRange(30);
+    void queryClient.invalidateQueries({ queryKey: ["admin-analytics"] });
+  };
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: getGetAdminStatsQueryKey() });
+    void queryClient.invalidateQueries({ queryKey: ["admin-analytics"] });
+  };
 
   return (
     <Layout>
-      <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="mx-auto max-w-[1500px] space-y-6">
+        <section className="flex flex-col justify-between gap-4 rounded-2xl border bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:p-6">
           <div>
-            <h2 className="text-2xl font-black tracking-tight text-foreground flex items-center gap-2">
-              <Activity className="h-6 w-6 text-primary" />
-              Admin Overview
-            </h2>
-            <p className="text-muted-foreground text-sm mt-0.5">System-wide metrics and performance analytics.</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1.5 text-xs text-primary bg-primary/10 border border-primary/20 rounded-full px-3 py-1.5 font-bold">
-              <div className="w-1.5 h-1.5 bg-primary rounded-full animate-pulse" />
-              Live Data
+            <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-blue-700">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" /> Live system overview
             </div>
+            <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Admin dashboard</h1>
+            <p className="mt-1 text-sm text-slate-500">A live view of users, rewards, withdrawals, and platform activity.</p>
           </div>
-        </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="outline" size="sm" onClick={refresh} className="gap-2 rounded-xl">
+              <RefreshCw className={`h-4 w-4 ${analyticsQuery.isFetching || statsQuery.isFetching ? "animate-spin" : ""}`} /> Refresh data
+            </Button>
+            <Link href="/admin/users"><Button size="sm" className="gap-2 rounded-xl">Manage users <ArrowRight className="h-4 w-4" /></Button></Link>
+          </div>
+        </section>
 
-        {/* Stat Cards */}
-        <div className="grid gap-3 grid-cols-2 lg:grid-cols-3">
-          {statCards.map((stat) => (
-            <Card key={stat.label} className="bg-card border-border hover:border-border/80 transition-all duration-200">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
-                <CardTitle className="text-[10px] sm:text-xs font-bold text-muted-foreground uppercase tracking-wider">{stat.label}</CardTitle>
-                <div className={`w-7 h-7 rounded-lg ${stat.bg} border ${stat.border} flex items-center justify-center shrink-0`}>
-                  <stat.icon className={`h-3.5 w-3.5 ${stat.color}`} />
+        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {cards.map((item) => (
+            <Card key={item.label} className="rounded-2xl border-slate-200/80 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+              <CardContent className="flex items-start justify-between gap-3 p-4 sm:p-5">
+                <div className="min-w-0">
+                  <p className="text-xs font-bold uppercase tracking-wide text-slate-500">{item.label}</p>
+                  {statsQuery.isLoading ? <Skeleton className="mt-3 h-8 w-28" /> : <p className="mt-2 truncate text-2xl font-extrabold tracking-tight text-slate-900">{item.value ?? "—"}</p>}
+                  <p className="mt-1 text-xs text-slate-500">{item.sub}</p>
                 </div>
-              </CardHeader>
-              <CardContent className="p-4 pt-0">
-                {isLoading ? (
-                  <Skeleton className="h-8 w-24 mt-1" />
-                ) : (
-              <div className="text-2xl font-black text-foreground">{stat.value ?? "—"}</div>
-                )}
-                <p className="text-[10px] text-muted-foreground mt-1">{stat.sub}</p>
+                <div className={`rounded-xl p-2.5 ring-1 ${toneClass[item.tone]}`}><item.icon className="h-5 w-5" /></div>
               </CardContent>
             </Card>
           ))}
-        </div>
+        </section>
 
-        {/* Charts Row 1 */}
-        <div className="grid gap-4 lg:grid-cols-3">
-          {/* Earnings vs Withdrawals */}
-          <Card className="bg-card border-border lg:col-span-2">
-            <CardHeader className="p-4 pb-2">
-              <CardTitle className="text-sm font-bold uppercase tracking-wider flex items-center gap-2">
-                <TrendingUp className="h-4 w-4 text-primary" />
-                Earnings vs Withdrawals
-              </CardTitle>
-              <p className="text-xs text-muted-foreground">Monthly platform performance (USD)</p>
-            </CardHeader>
-            <CardContent className="p-4 pt-0">
-              <ResponsiveContainer width="100%" height={220}>
-                <AreaChart data={earningsData} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="earningsGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#f97316" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="#f97316" stopOpacity={0} />
-                    </linearGradient>
-                    <linearGradient id="withdrawalsGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#60a5fa" stopOpacity={0.3} />
-                      <stop offset="95%" stopColor="#60a5fa" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                  <XAxis dataKey="month" tick={{ fontSize: 10, fill: '#6b7280' }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fontSize: 10, fill: '#6b7280' }} axisLine={false} tickLine={false} />
-                  <Tooltip content={<CustomTooltip />} />
-                  <Legend wrapperStyle={{ fontSize: '11px' }} />
-                  <Area type="monotone" dataKey="earnings" name="Earnings" stroke="#f97316" strokeWidth={2} fill="url(#earningsGrad)" />
-                  <Area type="monotone" dataKey="withdrawals" name="Withdrawals" stroke="#60a5fa" strokeWidth={2} fill="url(#withdrawalsGrad)" />
-                </AreaChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-
-          {/* Platform Distribution */}
-          <Card className="bg-card border-border">
-            <CardHeader className="p-4 pb-2">
-              <CardTitle className="text-sm font-bold uppercase tracking-wider flex items-center gap-2">
-                <Gamepad2 className="h-4 w-4 text-primary" />
-                Platform Share
-              </CardTitle>
-              <p className="text-xs text-muted-foreground">Traffic distribution</p>
-            </CardHeader>
-            <CardContent className="p-4 pt-0">
-              <ResponsiveContainer width="100%" height={220}>
-                <PieChart>
-                  <Pie data={platformData} cx="50%" cy="50%" innerRadius={50} outerRadius={80} paddingAngle={3} dataKey="value">
-                    {platformData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip formatter={(val: any) => [`${val}%`, 'Share']} contentStyle={{ background: 'hsl(222,40%,9%)', border: '1px solid hsl(222,20%,14%)', borderRadius: '8px', fontSize: '11px' }} />
-                </PieChart>
-              </ResponsiveContainer>
-              <div className="space-y-1.5 mt-2">
-                {platformData.map((p) => (
-                  <div key={p.name} className="flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-2">
-                      <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: p.color }} />
-                      <span className="text-muted-foreground">{p.name}</span>
-                    </div>
-                    <span className="font-bold text-foreground">{p.value}%</span>
-                  </div>
-                ))}
+        <section className="grid gap-4 xl:grid-cols-3">
+          <Card className="rounded-2xl border-slate-200/80 shadow-sm xl:col-span-2">
+            <CardHeader className="gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+              <div>
+                <CardTitle className="flex items-center gap-2 text-base font-extrabold"><TrendingUp className="h-4 w-4 text-blue-600" /> Rewards & withdrawals</CardTitle>
+                <p className="mt-1 text-xs text-slate-500">Completed rewards (net of reversals) and withdrawal requests, from ledger records.</p>
               </div>
+              <div className="flex flex-wrap items-center gap-1 rounded-xl bg-slate-100 p-1">
+                {ranges.map((days) => <button key={days} onClick={() => setRange(days)} className={`rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${range === days ? "bg-white text-blue-700 shadow-sm" : "text-slate-500 hover:text-slate-800"}`}>{days === 365 ? "1Y" : `${days}D`}</button>)}
+                <button title="Reset chart range to 30 days; accounting history is preserved" onClick={resetChartView} className="ml-1 inline-flex items-center gap-1 rounded-lg border-l border-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-500 hover:text-blue-700"><RotateCcw className="h-3.5 w-3.5" /><span className="hidden sm:inline">Reset</span></button>
+              </div>
+            </CardHeader>
+            <CardContent className="p-3 pt-5 sm:p-5">
+              <div className="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-xs font-semibold text-slate-600">
+                <span><b className="text-blue-700">{money(analytics?.totals.earnings)}</b> USDT earned in period</span>
+                <span><b className="text-emerald-700">{money(analytics?.totals.withdrawals)}</b> USDT requested</span>
+              </div>
+              {analyticsQuery.isLoading ? <Skeleton className="h-[280px] w-full rounded-xl" /> : analyticsQuery.isError ? <div className="flex h-[280px] items-center justify-center text-sm text-rose-600">Could not load analytics. Refresh to try again.</div> : (
+                <ResponsiveContainer width="100%" height={280}>
+                  <AreaChart data={analytics?.daily ?? []} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="earningsFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#1268d6" stopOpacity={0.22} /><stop offset="95%" stopColor="#1268d6" stopOpacity={0.01} /></linearGradient>
+                      <linearGradient id="withdrawalsFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#15a58a" stopOpacity={0.18} /><stop offset="95%" stopColor="#15a58a" stopOpacity={0.01} /></linearGradient>
+                    </defs>
+                    <CartesianGrid stroke="#edf1f6" strokeDasharray="4 4" vertical={false} />
+                    <XAxis dataKey="date" tickFormatter={dayLabel} minTickGap={24} tick={{ fontSize: 11, fill: "#78869b" }} axisLine={false} tickLine={false} />
+                    <YAxis tick={{ fontSize: 11, fill: "#78869b" }} axisLine={false} tickLine={false} tickFormatter={(value) => Number(value).toLocaleString()} />
+                    <Tooltip content={<ChartTooltip />} />
+                    <Area type="monotone" dataKey="earnings" name="Earnings" stroke="#1268d6" strokeWidth={2.5} fill="url(#earningsFill)" activeDot={{ r: 4 }} />
+                    <Area type="monotone" dataKey="withdrawals" name="Withdrawals" stroke="#15a58a" strokeWidth={2.5} fill="url(#withdrawalsFill)" activeDot={{ r: 4 }} />
+                  </AreaChart>
+                </ResponsiveContainer>
+              )}
+              <p className="mt-2 text-[11px] text-slate-400">Reset changes the displayed time range only; it never deletes financial records.</p>
             </CardContent>
           </Card>
-        </div>
 
-        {/* Charts Row 2 */}
-        <div className="grid gap-4 lg:grid-cols-3">
-          {/* User Growth */}
-          <Card className="bg-card border-border lg:col-span-2">
-            <CardHeader className="p-4 pb-2">
-              <CardTitle className="text-sm font-bold uppercase tracking-wider flex items-center gap-2">
-                <Users className="h-4 w-4 text-primary" />
-                User Growth
-              </CardTitle>
-              <p className="text-xs text-muted-foreground">Cumulative registered users</p>
+          <Card className="rounded-2xl border-slate-200/80 shadow-sm">
+            <CardHeader className="border-b border-slate-100 p-4 sm:p-5">
+              <CardTitle className="flex items-center gap-2 text-base font-extrabold"><Gamepad2 className="h-4 w-4 text-blue-600" /> Earnings by source</CardTitle>
+              <p className="mt-1 text-xs text-slate-500">Offerwall attribution for the selected period.</p>
             </CardHeader>
-            <CardContent className="p-4 pt-0">
-              <ResponsiveContainer width="100%" height={200}>
-                <BarChart data={userGrowthData} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                  <XAxis dataKey="month" tick={{ fontSize: 10, fill: '#6b7280' }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fontSize: 10, fill: '#6b7280' }} axisLine={false} tickLine={false} />
-                  <Tooltip contentStyle={{ background: 'hsl(222,40%,9%)', border: '1px solid hsl(222,20%,14%)', borderRadius: '8px', fontSize: '11px' }} />
-                  <Bar dataKey="users" name="Users" fill="#f97316" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-
-          {/* Quick Actions */}
-          <Card className="bg-card border-border">
-            <CardHeader className="p-4 pb-2">
-              <CardTitle className="text-sm font-bold uppercase tracking-wider">Quick Actions</CardTitle>
-            </CardHeader>
-            <CardContent className="p-4 pt-0 grid grid-cols-2 gap-2">
-              <Link href="/admin/withdrawals">
-                <Button variant="outline" className="w-full h-auto py-3.5 flex flex-col gap-1 border-border hover:border-primary/40 hover:text-primary text-xs">
-                  <ArrowDownUp className="h-5 w-5" />
-                  <span>Withdrawals</span>
-                </Button>
-              </Link>
-              <Link href="/admin/users">
-                <Button variant="outline" className="w-full h-auto py-3.5 flex flex-col gap-1 border-border hover:border-primary/40 hover:text-primary text-xs">
-                  <Users className="h-5 w-5" />
-                  <span>Users</span>
-                </Button>
-              </Link>
-              <Link href="/admin/platforms">
-                <Button variant="outline" className="w-full h-auto py-3.5 flex flex-col gap-1 border-border hover:border-primary/40 hover:text-primary text-xs">
-                  <Gamepad2 className="h-5 w-5" />
-                  <span>Offerwalls</span>
-                </Button>
-              </Link>
-              <Link href="/admin/verifications">
-                <Button variant="outline" className="w-full h-auto py-3.5 flex flex-col gap-1 border-border hover:border-primary/40 hover:text-primary text-xs">
-                  <Clock className="h-5 w-5" />
-                  <span>Verif. Codes</span>
-                </Button>
-              </Link>
-            </CardContent>
-
-            {stats?.pendingWithdrawals && Number(stats.pendingWithdrawals) > 0 ? (
-              <CardContent className="p-4 pt-0">
-                <div className="bg-sky-500/10 border border-sky-500/20 rounded-xl p-3 space-y-2">
-                  <p className="text-xs font-bold text-sky-500 uppercase tracking-wider">Action Required</p>
-                  <p className="text-foreground font-bold text-lg">{stats.pendingWithdrawals} pending</p>
-                  <Link href="/admin/withdrawals">
-                    <Button className="bg-sky-500 text-white hover:bg-sky-600 font-bold w-full text-xs h-8 mt-1">
-                      Review Now
-                    </Button>
-                  </Link>
-                </div>
-              </CardContent>
-            ) : (
-              <CardContent className="p-4 pt-0">
-                <div className="bg-primary/5 border border-primary/20 rounded-xl p-3">
-                  <p className="text-xs font-bold text-primary uppercase tracking-wider mb-1">System Status</p>
-                  <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-primary rounded-full animate-pulse" />
-                    <span className="text-xs text-muted-foreground font-medium">All systems operational</span>
+            <CardContent className="p-4 sm:p-5">
+              {!analytics?.sources.length ? <div className="flex h-[170px] items-center justify-center text-sm text-slate-400">No attributed earnings in this period.</div> : (
+                <>
+                  <ResponsiveContainer width="100%" height={180}>
+                    <PieChart><Pie data={analytics.sources} dataKey="amount" nameKey="name" innerRadius={48} outerRadius={75} paddingAngle={3} stroke="white" strokeWidth={2}>{analytics.sources.map((source, index) => <Cell key={source.name} fill={palette[index % palette.length]} />)}</Pie><Tooltip formatter={(value: any) => [`${money(value)} USDT`, "Rewards"]} contentStyle={{ borderRadius: 12, borderColor: "#e2e8f0", fontSize: 12 }} /></PieChart>
+                  </ResponsiveContainer>
+                  <div className="mt-2 space-y-2">
+                    {analytics.sources.slice(0, 6).map((source, index) => (
+                      <div key={source.name} className="flex items-center justify-between gap-3 text-xs">
+                        <div className="flex min-w-0 items-center gap-2"><span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: palette[index % palette.length] }} /><span className="truncate font-semibold text-slate-600">{source.name}</span></div>
+                        <span className="shrink-0 font-bold text-slate-800">{money(source.amount)} <span className="font-medium text-slate-400">USDT</span></span>
+                      </div>
+                    ))}
                   </div>
-                </div>
-              </CardContent>
-            )}
+                </>
+              )}
+            </CardContent>
           </Card>
-        </div>
+        </section>
+
+        <section className="grid gap-4 xl:grid-cols-3">
+          <Card className="rounded-2xl border-slate-200/80 shadow-sm xl:col-span-2">
+            <CardHeader className="border-b border-slate-100 p-4 sm:p-5">
+              <CardTitle className="flex items-center gap-2 text-base font-extrabold"><Users className="h-4 w-4 text-blue-600" /> New registrations</CardTitle>
+              <p className="mt-1 text-xs text-slate-500">Daily sign-ups for the selected period.</p>
+            </CardHeader>
+            <CardContent className="p-3 pt-5 sm:p-5">
+              {analyticsQuery.isLoading ? <Skeleton className="h-[210px] w-full rounded-xl" /> : (
+                <ResponsiveContainer width="100%" height={210}>
+                  <BarChart data={analytics?.daily ?? []} margin={{ top: 5, right: 8, left: -18, bottom: 0 }}>
+                    <CartesianGrid stroke="#edf1f6" strokeDasharray="4 4" vertical={false} />
+                    <XAxis dataKey="date" tickFormatter={dayLabel} minTickGap={24} tick={{ fontSize: 11, fill: "#78869b" }} axisLine={false} tickLine={false} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#78869b" }} axisLine={false} tickLine={false} />
+                    <Tooltip content={<ChartTooltip />} />
+                    <Bar dataKey="newUsers" name="New users" fill="#7959dc" radius={[4, 4, 0, 0]} maxBarSize={26} />
+                  </BarChart>
+                </ResponsiveContainer>
+              )}
+            </CardContent>
+          </Card>
+          <Card className="rounded-2xl border-slate-200/80 shadow-sm">
+            <CardHeader className="border-b border-slate-100 p-4 sm:p-5">
+              <CardTitle className="flex items-center gap-2 text-base font-extrabold"><Activity className="h-4 w-4 text-blue-600" /> Operations center</CardTitle>
+              <p className="mt-1 text-xs text-slate-500">Shortcuts to important review queues.</p>
+            </CardHeader>
+            <CardContent className="space-y-2 p-4 sm:p-5">
+              <Link href="/admin/withdrawals"><div className="flex items-center justify-between rounded-xl border p-3 transition hover:border-blue-200 hover:bg-blue-50/50"><span className="flex items-center gap-3"><span className="rounded-lg bg-blue-50 p-2 text-blue-700"><ArrowDownUp className="h-4 w-4" /></span><span><b className="block text-sm">Withdrawals</b><small className="text-slate-500">{stats?.pendingWithdrawals ?? 0} pending review</small></span></span><ArrowRight className="h-4 w-4 text-slate-400" /></div></Link>
+              <Link href="/admin/users"><div className="flex items-center justify-between rounded-xl border p-3 transition hover:border-blue-200 hover:bg-blue-50/50"><span className="flex items-center gap-3"><span className="rounded-lg bg-violet-50 p-2 text-violet-700"><Users className="h-4 w-4" /></span><span><b className="block text-sm">Users & activity</b><small className="text-slate-500">Search, review, and manage accounts</small></span></span><ArrowRight className="h-4 w-4 text-slate-400" /></div></Link>
+              <Link href="/admin/verifications"><div className="flex items-center justify-between rounded-xl border p-3 transition hover:border-blue-200 hover:bg-blue-50/50"><span className="flex items-center gap-3"><span className="rounded-lg bg-amber-50 p-2 text-amber-700"><Clock3 className="h-4 w-4" /></span><span><b className="block text-sm">Verification codes</b><small className="text-slate-500">Review account verification activity</small></span></span><ArrowRight className="h-4 w-4 text-slate-400" /></div></Link>
+              <div className="mt-3 rounded-xl bg-slate-50 p-3 text-xs text-slate-500"><span className="inline-flex items-center gap-2 font-bold text-emerald-700"><span className="h-2 w-2 rounded-full bg-emerald-500" /> Admin data refreshes automatically</span><p className="mt-1">Dashboard metrics refresh every minute.</p></div>
+            </CardContent>
+          </Card>
+        </section>
       </div>
     </Layout>
   );

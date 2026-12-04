@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { usersTable, balancesTable, adminsTable, transactionsTable } from "@workspace/db";
-import { eq, ilike, or, desc } from "drizzle-orm";
+import { eq, ilike, or, desc, sql, and } from "drizzle-orm";
 import { requireAuth, requireAdmin } from "../lib/auth";
 import { UpdateUserBody, AdjustUserBalanceBody, UpdateProfileBody, ChangePasswordBody } from "@workspace/api-zod";
 import { hashPassword, comparePassword } from "../lib/auth";
@@ -31,7 +31,17 @@ router.get("/users", requireAdmin, async (req, res) => {
   const page = parseInt(String(req.query.page ?? "1")) || 1;
   const limit = parseInt(String(req.query.limit ?? "20")) || 20;
   const search = String(req.query.search ?? "");
+  const status = String(req.query.status ?? "");
   const offset = (page - 1) * limit;
+
+  const filters = [];
+  if (search) {
+    filters.push(or(ilike(usersTable.email, `%${search}%`), ilike(usersTable.username, `%${search}%`))!);
+  }
+  if (["active", "disabled", "unverified"].includes(status)) {
+    filters.push(eq(usersTable.status, status as "active" | "disabled" | "unverified"));
+  }
+  const where = filters.length ? and(...filters) : undefined;
 
   let query = db
     .select({
@@ -44,19 +54,17 @@ router.get("/users", requireAdmin, async (req, res) => {
     .leftJoin(adminsTable, eq(usersTable.id, adminsTable.userId))
     .$dynamic();
 
-  if (search) {
-    query = query.where(
-      or(
-        ilike(usersTable.email, `%${search}%`),
-        ilike(usersTable.username, `%${search}%`)
-      )
-    );
-  }
+  if (where) query = query.where(where);
 
   const rows = await query
     .orderBy(desc(usersTable.createdAt))
     .limit(limit)
     .offset(offset);
+
+  const [countResult] = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(usersTable)
+    .where(where);
 
   const users = rows.map(({ user, balance, admin }) => ({
     id: user.id,
@@ -71,7 +79,7 @@ router.get("/users", requireAdmin, async (req, res) => {
     totalWithdrawn: balance?.totalWithdrawn ?? "0",
   }));
 
-  res.json({ users, total: users.length, page, limit });
+  res.json({ users, total: Number(countResult?.count ?? 0), page, limit });
 });
 
 router.get("/users/:userId", requireAdmin, async (req, res) => {
@@ -93,9 +101,32 @@ router.patch("/users/:userId", requireAdmin, async (req, res) => {
     return;
   }
 
+  if (parsed.data.status === "disabled" && userId === req.userId) {
+    res.status(400).json({ error: "You cannot disable your own account" });
+    return;
+  }
+
+  if (parsed.data.status === "disabled") {
+    const [admin] = await db
+      .select({ isActive: adminsTable.isActive })
+      .from(adminsTable)
+      .where(eq(adminsTable.userId, userId))
+      .limit(1);
+    if (admin?.isActive) {
+      res.status(400).json({ error: "Remove admin access before disabling this account" });
+      return;
+    }
+  }
+
+  const { username, status } = parsed.data;
+  if (username === undefined && status === undefined) {
+    res.status(400).json({ error: "No supported user fields provided" });
+    return;
+  }
+
   await db
     .update(usersTable)
-    .set({ ...parsed.data, updatedAt: new Date() })
+    .set({ ...(username === undefined ? {} : { username }), ...(status === undefined ? {} : { status }), updatedAt: new Date() })
     .where(eq(usersTable.id, userId));
 
   const user = await getUserWithBalance(userId);

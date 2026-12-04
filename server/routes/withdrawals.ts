@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { withdrawalsTable, balancesTable, transactionsTable, usersTable } from "@workspace/db";
-import { eq, desc, and } from "drizzle-orm";
+import { eq, desc, and, sql } from "drizzle-orm";
 import { requireAuth, requireAdmin } from "../lib/auth";
 import {
   CreateWithdrawalBody,
@@ -111,6 +111,14 @@ router.get("/withdrawals/all", requireAdmin, async (req, res) => {
   const page = parsed.success ? (parsed.data.page ?? 1) : 1;
   const limit = parsed.success ? (parsed.data.limit ?? 50) : 50;
   const offset = (page - 1) * limit;
+  const filters = [];
+  if (parsed.success && parsed.data.userId !== undefined) {
+    filters.push(eq(withdrawalsTable.userId, parsed.data.userId));
+  }
+  if (parsed.success && parsed.data.status) {
+    filters.push(eq(withdrawalsTable.status, parsed.data.status));
+  }
+  const where = filters.length ? and(...filters) : undefined;
 
   const withdrawals = await db
     .select({
@@ -120,9 +128,15 @@ router.get("/withdrawals/all", requireAdmin, async (req, res) => {
     })
     .from(withdrawalsTable)
     .innerJoin(usersTable, eq(withdrawalsTable.userId, usersTable.id))
+    .where(where)
     .orderBy(desc(withdrawalsTable.createdAt))
     .limit(limit)
     .offset(offset);
+
+  const [countResult] = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(withdrawalsTable)
+    .where(where);
 
   res.json({
     withdrawals: withdrawals.map(({ withdrawal, username, email }) => ({
@@ -130,7 +144,7 @@ router.get("/withdrawals/all", requireAdmin, async (req, res) => {
       username,
       email,
     })),
-    total: withdrawals.length,
+    total: Number(countResult?.count ?? 0),
     page,
     limit,
   });

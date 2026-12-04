@@ -70,6 +70,81 @@ router.get("/dashboard/stats", requireAuth, async (req, res) => {
   });
 });
 
+router.get("/dashboard/admin-analytics", requireAdmin, async (req, res) => {
+  const requestedDays = Number(req.query.days ?? 30);
+  const days = [7, 30, 90, 365].includes(requestedDays) ? requestedDays : 30;
+  const start = new Date();
+  start.setUTCHours(0, 0, 0, 0);
+  start.setUTCDate(start.getUTCDate() - (days - 1));
+
+  const transactionDay = sql<string>`to_char(date_trunc('day', ${transactionsTable.createdAt}), 'YYYY-MM-DD')`;
+  const dailyTransactions = await db
+    .select({
+      day: transactionDay,
+      earnings: sql<string>`coalesce(sum(case when ${transactionsTable.type} in ('earning', 'refund') and ${transactionsTable.status} = 'completed' then ${transactionsTable.amount} else 0 end), 0)::text`,
+      withdrawals: sql<string>`coalesce(sum(case when ${transactionsTable.type} = 'withdrawal' then abs(${transactionsTable.amount}) else 0 end), 0)::text`,
+      transactionCount: sql<number>`count(*)`,
+    })
+    .from(transactionsTable)
+    .where(gte(transactionsTable.createdAt, start))
+    .groupBy(transactionDay)
+    .orderBy(transactionDay);
+
+  const userDay = sql<string>`to_char(date_trunc('day', ${usersTable.createdAt}), 'YYYY-MM-DD')`;
+  const dailyUsers = await db
+    .select({ day: userDay, count: sql<number>`count(*)` })
+    .from(usersTable)
+    .where(gte(usersTable.createdAt, start))
+    .groupBy(userDay)
+    .orderBy(userDay);
+
+  const source = sql<string>`case when ${transactionsTable.description} like '[%]%' then split_part(split_part(${transactionsTable.description}, ']', 1), '[', 2) else 'Other' end`;
+  const sourceRows = await db
+    .select({
+      name: source,
+      amount: sql<string>`coalesce(sum(${transactionsTable.amount}), 0)::text`,
+      count: sql<number>`count(*)`,
+    })
+    .from(transactionsTable)
+    .where(and(
+      gte(transactionsTable.createdAt, start),
+      eq(transactionsTable.type, "earning"),
+      eq(transactionsTable.status, "completed"),
+    ))
+    .groupBy(source)
+    .orderBy(desc(sql`sum(${transactionsTable.amount})`));
+
+  const transactionsByDay = new Map(dailyTransactions.map((row) => [row.day, row]));
+  const usersByDay = new Map(dailyUsers.map((row) => [row.day, Number(row.count)]));
+  const daily = Array.from({ length: days }, (_, index) => {
+    const date = new Date(start.getTime() + index * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const row = transactionsByDay.get(date);
+    return {
+      date,
+      earnings: Number(row?.earnings ?? 0),
+      withdrawals: Number(row?.withdrawals ?? 0),
+      newUsers: usersByDay.get(date) ?? 0,
+      transactions: Number(row?.transactionCount ?? 0),
+    };
+  });
+
+  res.json({
+    days,
+    daily,
+    sources: sourceRows.map((row) => ({
+      name: row.name || "Other",
+      amount: Number(row.amount ?? 0),
+      count: Number(row.count ?? 0),
+    })),
+    totals: {
+      earnings: daily.reduce((sum, row) => sum + row.earnings, 0),
+      withdrawals: daily.reduce((sum, row) => sum + row.withdrawals, 0),
+      newUsers: daily.reduce((sum, row) => sum + row.newUsers, 0),
+      transactions: daily.reduce((sum, row) => sum + row.transactions, 0),
+    },
+  });
+});
+
 router.get("/dashboard/admin-stats", requireAdmin, async (_req, res) => {
   const [totalUsersResult] = await db
     .select({ count: sql<number>`count(*)` })

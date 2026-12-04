@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { transactionsTable } from "@workspace/db";
-import { eq, desc, and } from "drizzle-orm";
+import { eq, desc, and, sql } from "drizzle-orm";
 import { requireAuth, requireAdmin } from "../lib/auth";
 import { ListTransactionsQueryParams, ListAllTransactionsQueryParams } from "@workspace/api-zod";
 
@@ -52,13 +52,27 @@ router.get("/transactions/all", requireAdmin, async (req, res) => {
   const page = parsed.success ? (parsed.data.page ?? 1) : 1;
   const limit = parsed.success ? (parsed.data.limit ?? 50) : 50;
   const offset = (page - 1) * limit;
+  const filters = [];
+  if (parsed.success && parsed.data.userId !== undefined) {
+    filters.push(eq(transactionsTable.userId, parsed.data.userId));
+  }
+  if (parsed.success && ["earning", "withdrawal", "adjustment", "refund"].includes(parsed.data.type ?? "")) {
+    filters.push(eq(transactionsTable.type, parsed.data.type as "earning" | "withdrawal" | "adjustment" | "refund"));
+  }
+  const where = filters.length ? and(...filters) : undefined;
 
   const transactions = await db
     .select()
     .from(transactionsTable)
+    .where(where)
     .orderBy(desc(transactionsTable.createdAt))
     .limit(limit)
     .offset(offset);
+
+  const [countResult] = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(transactionsTable)
+    .where(where);
 
   res.json({
     transactions: transactions.map((t) => ({
@@ -68,7 +82,7 @@ router.get("/transactions/all", requireAdmin, async (req, res) => {
       balanceAfter: t.balanceAfter,
       createdAt: t.createdAt.toISOString(),
     })),
-    total: transactions.length,
+    total: Number(countResult?.count ?? 0),
     page,
     limit,
   });
