@@ -17,7 +17,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const queryClient = useQueryClient();
   const { data: user, isLoading } = useGetMe();
   const [language, setLanguage] = useState<"en" | "ar">(() => (localStorage.getItem("winzy-language") as "en" | "ar") || "en");
-  useEffect(() => { localStorage.setItem("winzy-language", language); document.documentElement.lang = language; document.documentElement.dir = language === "ar" ? "rtl" : "ltr"; }, [language]);
+  useEffect(() => { localStorage.setItem("winzy-language", language); document.documentElement.lang = language; document.documentElement.dir = language === "ar" ? "rtl" : "ltr"; window.dispatchEvent(new Event("winzy-language-change")); }, [language]);
   useEffect(() => { if (!isLoading && !user) setLocation("/login"); }, [isLoading, user, setLocation]);
   const t = useMemo(() => translations[language], [language]);
   if (isLoading || !user) return <div className="grid min-h-screen place-items-center bg-background"><div className="text-center"><BrandMark className="mx-auto h-12 w-12 animate-pulse" /><p className="mt-4 text-sm font-semibold text-muted-foreground">{t.loading}</p></div></div>;
