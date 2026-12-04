@@ -10,6 +10,7 @@ import Login from "@/pages/login";
 import Register from "@/pages/register";
 import ForgotPassword from "@/pages/forgot-password";
 import ResetPassword from "@/pages/reset-password";
+import { PrivacyPolicy, TermsOfUse } from "@/pages/legal-document";
 import Dashboard from "@/pages/dashboard";
 import Balance from "@/pages/balance";
 import Transactions from "@/pages/transactions";
@@ -23,6 +24,7 @@ import AdminWithdrawals from "@/pages/admin/withdrawals";
 import AdminPlatforms from "@/pages/admin/platforms";
 import AdminAdmins from "@/pages/admin/admins";
 import AdminVerifications from "@/pages/admin/verifications";
+import AdminLegalDocuments from "@/pages/admin/legal-documents";
 
 const queryClient = new QueryClient();
 
@@ -34,6 +36,8 @@ function Router() {
       <Route path="/register" component={Register} />
       <Route path="/forgot-password" component={ForgotPassword} />
       <Route path="/reset-password" component={ResetPassword} />
+      <Route path="/privacy" component={PrivacyPolicy} />
+      <Route path="/terms" component={TermsOfUse} />
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/balance" component={Balance} />
       <Route path="/transactions" component={Transactions} />
@@ -48,6 +52,7 @@ function Router() {
       <Route path="/admin/platforms" component={AdminPlatforms} />
       <Route path="/admin/admins" component={AdminAdmins} />
       <Route path="/admin/verifications" component={AdminVerifications} />
+      <Route path="/admin/legal-documents" component={AdminLegalDocuments} />
       
       <Route component={NotFound} />
     </Switch>

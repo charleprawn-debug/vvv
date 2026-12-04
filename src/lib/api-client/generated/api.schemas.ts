@@ -22,6 +22,9 @@ export interface RegisterBody {
   username: string;
   /** @minLength 8 */
   password: string;
+  acceptedLegal: true;
+  privacyVersion: number;
+  termsVersion: number;
 }
 
 export interface LoginBody {

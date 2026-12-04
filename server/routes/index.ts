@@ -10,6 +10,7 @@ import adminsRouter from "./admins";
 import dashboardRouter from "./dashboard";
 import verificationsRouter from "./verifications";
 import postbackRouter from "./postback";
+import legalRouter from "./legal";
 
 const router: IRouter = Router();
 
@@ -24,5 +25,6 @@ router.use(adminsRouter);
 router.use(dashboardRouter);
 router.use(verificationsRouter);
 router.use(postbackRouter);
+router.use(legalRouter);
 
 export default router;

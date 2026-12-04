@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { useGetMe } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
-import { LogOut, LayoutDashboard, Users, ArrowDownUp, Gamepad2, ShieldCheck, KeyRound, Menu, ChevronLeft } from "lucide-react";
+import { LogOut, LayoutDashboard, Users, ArrowDownUp, Gamepad2, ShieldCheck, KeyRound, Menu, ChevronLeft, FileText } from "lucide-react";
 import { removeToken } from "@/lib/auth";
 import { useQueryClient } from "@tanstack/react-query";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -15,6 +15,7 @@ const adminNavItems = [
   { href: "/admin/platforms", label: "Offerwalls", icon: Gamepad2 },
   { href: "/admin/admins", label: "Admins", icon: ShieldCheck },
   { href: "/admin/verifications", label: "Verif. Codes", icon: KeyRound },
+  { href: "/admin/legal-documents", label: "Legal documents", icon: FileText },
 ];
 
 export function AdminLayout({ children }: { children: React.ReactNode }) {

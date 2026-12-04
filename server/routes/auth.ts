@@ -4,8 +4,10 @@ import {
   usersTable,
   balancesTable,
   adminsTable,
+  userLegalConsentsTable,
+  legalDocumentsTable,
 } from "@workspace/db";
-import { eq, or } from "drizzle-orm";
+import { asc, eq, or } from "drizzle-orm";
 import {
   RegisterBody,
   LoginBody,
@@ -19,9 +21,12 @@ import {
   requireAuth,
 } from "../lib/auth";
 import { sendPasswordResetEmail } from "../lib/email";
+import { ensureLegalDocuments } from "../lib/legal-documents";
 import crypto from "crypto";
 
 const router = Router();
+
+class LegalVersionChangedError extends Error {}
 
 function formatUser(
   user: typeof usersTable.$inferSelect,
@@ -42,9 +47,13 @@ function formatUser(
 router.post("/auth/register", async (req, res) => {
   const parsed = RegisterBody.safeParse(req.body);
   if (!parsed.success) {
-    res.status(400).json({ error: "Invalid input" });
+    const missingConsent = parsed.error.issues.some((issue) => issue.path[0] === "acceptedLegal");
+    res.status(400).json({ error: missingConsent ? "You must agree to the Terms of Use and Privacy Policy to register" : "Invalid input" });
     return;
   }
+
+  await ensureLegalDocuments();
+
   const { email, password } = parsed.data;
   const emailName = email.split("@")[0].replace(/[^a-zA-Z0-9_]/g, "").slice(0, 24) || "user";
   let username = parsed.data.username || emailName;
@@ -72,35 +81,60 @@ router.post("/auth/register", async (req, res) => {
 
   const passwordHash = await hashPassword(password);
 
-  const [user] = await db
-    .insert(usersTable)
-    .values({
-      email: email.toLowerCase(),
-      username,
-      passwordHash,
-      status: "active",
-    })
-    .returning();
-
-  await db
-    .insert(balancesTable)
-    .values({ userId: user.id })
-    .onConflictDoNothing();
-
   const isAdminEmail =
     email.toLowerCase() === (process.env.ADMIN_EMAIL ?? "").toLowerCase();
-  if (isAdminEmail) {
-    await db
-      .insert(adminsTable)
-      .values({ userId: user.id, role: "super_admin", isActive: true })
-      .onConflictDoNothing();
+  let registration: { user: typeof usersTable.$inferSelect; adminRecord: typeof adminsTable.$inferSelect | undefined };
+  try {
+    registration = await db.transaction(async (tx) => {
+      const currentDocuments = await tx
+        .select()
+        .from(legalDocumentsTable)
+        .orderBy(asc(legalDocumentsTable.key))
+        .for("update");
+      const privacyDocument = currentDocuments.find((document) => document.key === "privacy");
+      const termsDocument = currentDocuments.find((document) => document.key === "terms");
+      if (
+        !privacyDocument || !termsDocument ||
+        parsed.data.privacyVersion !== privacyDocument.version ||
+        parsed.data.termsVersion !== termsDocument.version
+      ) {
+        throw new LegalVersionChangedError();
+      }
+
+      const [createdUser] = await tx
+        .insert(usersTable)
+        .values({
+          email: email.toLowerCase(),
+          username,
+          passwordHash,
+          status: "active",
+        })
+        .returning();
+
+      await tx.insert(balancesTable).values({ userId: createdUser.id }).onConflictDoNothing();
+      if (isAdminEmail) {
+        await tx.insert(adminsTable)
+          .values({ userId: createdUser.id, role: "super_admin", isActive: true })
+          .onConflictDoNothing();
+      }
+      await tx.insert(userLegalConsentsTable).values({
+        userId: createdUser.id,
+        privacyVersion: privacyDocument.version,
+        termsVersion: termsDocument.version,
+      });
+
+      const [createdAdmin] = await tx.select().from(adminsTable).where(eq(adminsTable.userId, createdUser.id)).limit(1);
+      return { user: createdUser, adminRecord: createdAdmin };
+    });
+  } catch (error) {
+    if (error instanceof LegalVersionChangedError) {
+      res.status(409).json({ error: "The legal documents changed. Review the latest versions and accept again." });
+      return;
+    }
+    throw error;
   }
 
-  const [adminRecord] = await db
-    .select()
-    .from(adminsTable)
-    .where(eq(adminsTable.userId, user.id))
-    .limit(1);
+  const { user, adminRecord } = registration;
 
   const token = signToken({ userId: user.id, email: user.email });
 

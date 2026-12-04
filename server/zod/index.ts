@@ -25,6 +25,9 @@ export const RegisterBody = zod.object({
     .max(registerBodyUsernameMax)
     .optional(),
   password: zod.string().min(registerBodyPasswordMin),
+  acceptedLegal: zod.literal(true),
+  privacyVersion: zod.coerce.number().int().positive(),
+  termsVersion: zod.coerce.number().int().positive(),
 });
 
 export const RegisterResponse = zod.object({
