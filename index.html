@@ -4,9 +4,61 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#075fd7" />
-    <meta name="description" content="Winzy — play, answer and watch, then cash out your rewards. Free to join." />
+    <meta name="description" content="Play games, answer surveys, and discover apps with Winzy. Track rewards in one simple wallet. Join free and explore ways to earn." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://winzy.online/" />
     <link rel="icon" type="image/png" href="/winzy-icon.png" />
-    <title>Winzy — Small moments, real rewards</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Winzy" />
+    <meta property="og:title" content="Winzy Rewards | Play Games, Earn Rewards, Join Free" />
+    <meta property="og:description" content="Play games, answer surveys, and discover apps with Winzy. Track rewards in one simple wallet. Join free and explore ways to earn." />
+    <meta property="og:url" content="https://winzy.online/" />
+    <meta property="og:image" content="https://winzy.online/winzy-icon.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Winzy Rewards | Play Games, Earn Rewards, Join Free" />
+    <meta name="twitter:description" content="Play games, answer surveys, and discover apps with Winzy. Track rewards in one simple wallet. Join free and explore ways to earn." />
+    <meta name="twitter:image" content="https://winzy.online/winzy-icon.png" />
+    <title>Winzy Rewards | Play Games, Earn Rewards, Join Free</title>
   </head>
-  <body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
+  <body>
+    <div id="root">
+      <div class="min-h-screen bg-white text-slate-900">
+        <header class="border-b border-slate-200 px-4 py-5">
+          <div class="mx-auto flex max-w-6xl items-center justify-between">
+            <a href="/" class="text-xl font-extrabold text-blue-700" aria-label="Winzy home">Winzy</a>
+            <nav aria-label="Main navigation" class="flex items-center gap-4 text-sm font-semibold">
+              <a href="#ways">Ways to earn</a>
+              <a href="/login">Sign in</a>
+              <a href="/register">Join free</a>
+            </nav>
+          </div>
+        </header>
+        <main>
+          <section class="mx-auto max-w-6xl px-4 py-16 sm:py-24">
+            <p class="font-bold text-blue-700">Trusted rewards platform</p>
+            <h1 class="mt-4 max-w-3xl text-4xl font-extrabold leading-tight sm:text-6xl">Turn your free time into real rewards.</h1>
+            <p class="mt-5 max-w-2xl text-lg leading-8 text-slate-600">Play games, answer surveys and discover new apps. Everything you earn stays in one simple wallet.</p>
+            <p class="mt-7"><a class="inline-flex rounded-xl bg-blue-700 px-6 py-3 font-bold text-white" href="/register">Start earning free</a></p>
+            <p class="mt-5 text-sm font-semibold text-slate-600">Free to join · Secure · USDT payouts</p>
+          </section>
+          <section id="ways" class="mx-auto max-w-6xl px-4 pb-16">
+            <p class="font-bold text-blue-700">Ways to earn with Winzy</p>
+            <h2 class="mt-2 text-3xl font-extrabold">Choose what fits your day.</h2>
+            <div class="mt-6 grid gap-5 sm:grid-cols-3">
+              <article><h3 class="font-extrabold">Games</h3><p class="mt-1 text-slate-600">Play and earn rewards.</p></article>
+              <article><h3 class="font-extrabold">Surveys</h3><p class="mt-1 text-slate-600">Share your opinion.</p></article>
+              <article><h3 class="font-extrabold">Apps</h3><p class="mt-1 text-slate-600">Discover new rewards.</p></article>
+            </div>
+          </section>
+        </main>
+        <footer class="border-t border-slate-200 px-4 py-6 text-sm text-slate-500">
+          <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
+            <span>Winzy — Small moments. Real rewards.</span>
+            <nav aria-label="Legal links" class="flex gap-4"><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+          </div>
+        </footer>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>
